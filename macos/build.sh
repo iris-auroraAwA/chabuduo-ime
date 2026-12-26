@@ -1,5 +1,5 @@
 #!/bin/bash
-# 构建 macOS 输入法：ChabuduoIM.app + zip 分发包
+# 构建 macOS 输入法：ChabuduoIM.app + zip 分发包（Intel + Apple Silicon 通用二进制）
 # 需在 macOS 上运行（Xcode 命令行工具即可，无需完整 Xcode 工程）
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -7,20 +7,28 @@ cd "$HERE"
 
 APP="build/ChabuduoIM.app"
 rm -rf build
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/bin
 
-echo "[1/6] swiftc -> ChabuduoIM"
-xcrun swiftc -O -module-name ChabuduoIM \
-  -framework Cocoa -framework InputMethodKit \
-  Sources/main.swift Sources/Engine.swift Sources/CandidatePanel.swift \
-  Sources/CloudSync.swift Sources/ChabuduoInputController.swift \
-  -o "$APP/Contents/MacOS/ChabuduoIM"
+echo "[1/6] swiftc -> ChabuduoIM (universal)"
+for arch in arm64 x86_64; do
+  xcrun swiftc -O -module-name ChabuduoIM -target "${arch}-apple-macos12.0" \
+    -framework Cocoa -framework InputMethodKit \
+    Sources/main.swift Sources/Engine.swift Sources/CandidatePanel.swift \
+    Sources/CloudSync.swift Sources/ChabuduoInputController.swift \
+    -o "build/bin/ChabuduoIM-$arch"
+done
+lipo -create build/bin/ChabuduoIM-arm64 build/bin/ChabuduoIM-x86_64 \
+  -output "$APP/Contents/MacOS/ChabuduoIM"
 
-echo "[2/6] swiftc -> chabuduo-login"
-xcrun swiftc -O -module-name ChabuduoLoginCLI \
-  -framework AppKit -framework Foundation \
-  Sources/CloudSync.swift Sources/CloudLoginCLI.swift \
-  -o "$APP/Contents/MacOS/chabuduo-login"
+echo "[2/6] swiftc -> chabuduo-login (universal)"
+for arch in arm64 x86_64; do
+  xcrun swiftc -O -module-name ChabuduoLoginCLI -target "${arch}-apple-macos12.0" \
+    -framework AppKit -framework Foundation \
+    Sources/CloudSync.swift Sources/CloudLoginCLI.swift \
+    -o "build/bin/chabuduo-login-$arch"
+done
+lipo -create build/bin/chabuduo-login-arm64 build/bin/chabuduo-login-x86_64 \
+  -output "$APP/Contents/MacOS/chabuduo-login"
 cp "$APP/Contents/MacOS/chabuduo-login" build/chabuduo-login
 
 echo "[3/6] Info.plist & resources"
