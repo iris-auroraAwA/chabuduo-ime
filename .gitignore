@@ -1,0 +1,22 @@
+# build outputs
+**/build/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/keystore.properties
+*.jks
+*.keystore
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# python
+__pycache__/
+*.pyc
+
+# 本机测试/虚拟机相关
+*.log
+*.vdi

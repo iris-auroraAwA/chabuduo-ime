@@ -1,0 +1,18 @@
+{
+  "words_in_dict": 371928,
+  "pinyin_keys": 25086,
+  "single_char_entries": 3390,
+  "synth_homophones": 277077,
+  "synth_keys": 12587,
+  "boosted_wrong_candidates": 63234,
+  "rules_level1_words": 24009,
+  "rules_level1": 71712,
+  "avg_l1_variants_per_word": 2.99,
+  "rules_level2": 858,
+  "rules_level3": 76,
+  "curated_l1_applied": 167,
+  "curated_l3_applied": 76,
+  "supplement_added": 48,
+  "dict_bytes": 7350933,
+  "rules_bytes": 1273447
+}

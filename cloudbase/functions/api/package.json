@@ -1,0 +1,13 @@
+{
+  "name": "chabuduo-ime-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "差不多输入法 CloudBase 云函数：设备码登录（邮箱 / QQ / 微信）+ 设置与词频同步",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test/local_test.js"
+  },
+  "dependencies": {
+    "@cloudbase/node-sdk": "^4.2.4"
+  }
+}

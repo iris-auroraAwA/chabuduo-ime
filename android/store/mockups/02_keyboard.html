@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>keyboard</title><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; }
+body { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; background: #F6F1E7; color: #2B2B2B; position: relative; }
+.muted { color: #8A7F6A; }
+.amber { color: #B9650F; }
+.hl { background: #FFF3DC; color: #B9650F; border-radius: 12px; padding: 2px 10px; font-weight: 700; }
+
+.key { background:#fff; border:2px solid #E0D8C8; border-radius:18px; height:112px; display:flex; align-items:center; justify-content:center; font-size:52px; color:#2B2B2B; margin:0 6px; }
+.row { display:flex; margin-top:14px; padding:0 8px; }
+</style></head>
+<body>
+<div style="padding:70px 60px 0;">
+  <div style="display:flex;align-items:center;gap:26px;">
+    <svg width="120" height="120" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="1024" height="1024" rx="230" fill="#F2A03D"/>
+  <path d="M320 240 H704 A120 120 0 0 1 824 360 V610 A120 120 0 0 1 704 730 H548 L350 886 V730 H320 A120 120 0 0 1 200 610 V360 A120 120 0 0 1 320 240 Z" fill="#FFFFFF"/>
+  <path d="M330 432 C360 398 390 398 420 432 C450 466 480 466 510 432 C534 405 558 401 590 422" fill="none" stroke="#F2A03D" stroke-width="50" stroke-linecap="round"/>
+  <path d="M330 592 C360 558 390 558 420 592 C450 626 480 626 510 592 C534 565 558 561 590 582" fill="none" stroke="#F2A03D" stroke-width="50" stroke-linecap="round"/>
+</svg>
+    <div>
+      <div style="font-size:58px;font-weight:800;letter-spacing:2px;">差不多输入法</div>
+      <div style="font-size:32px;color:#8A7F6A;margin-top:6px;">打几个拼音试试，比如 shoudao</div>
+    </div>
+  </div>
+
+  <div style="background:#fff;border-radius:36px;padding:44px 46px;margin-top:46px;border:2px solid #E4DCCB;">
+    <div style="font-size:28px;color:#8A7F6A;letter-spacing:2px;">输入框 · 实际输出</div>
+    <div style="font-size:60px;font-weight:700;margin-top:20px;line-height:1.5;">
+      <span class="hl">好滴</span>，<span class="hl">瘦到</span>，<span class="hl">妈上到</span>
+    </div>
+    <div style="font-size:32px;color:#8A7F6A;margin-top:18px;">本来想打：好的，收到，马上到</div>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;background:#FFF3DC;border:2px solid #E8912D;border-radius:26px;padding:26px 30px;margin-top:40px;">
+    <div style="font-size:36px;color:#7A4E0B;font-weight:700;">已为您优化：收到 → 瘦到</div>
+    <div style="font-size:30px;color:#fff;background:#E8912D;border-radius:999px;padding:16px 30px;font-weight:700;white-space:nowrap;">将就原版（不推荐）</div>
+  </div>
+</div>
+
+<div style="position:absolute;left:0;right:0;bottom:0;background:#EDE7DA;padding-top:6px;padding-bottom:36px;border-radius:40px 40px 0 0;overflow:hidden;">
+  <div style="background:#fff;margin:0 0 6px 0;padding:0 24px;height:128px;display:flex;align-items:center;gap:20px;border-bottom:2px solid #E4DCCB;">
+    <span style="font-size:34px;color:#9A917F;">shoudao</span>
+    <span style="font-size:44px;font-weight:800;color:#C26A12;background:#FFF0D6;border:2px solid #F4C88C;border-radius:16px;padding:6px 18px;">瘦到</span>
+    <span style="font-size:44px;color:#C26A12;background:#FFF0D6;border:2px solid #F4C88C;border-radius:16px;padding:6px 18px;">受到</span>
+    <span style="font-size:44px;color:#C26A12;background:#FFF0D6;border:2px solid #F4C88C;border-radius:16px;padding:6px 18px;">收岛</span>
+    <span style="font-size:44px;color:#6B6456;">收到</span>
+  </div>
+  <div class="row" style="padding:0 6px;"><div class="key" style="flex:1;">q</div><div class="key" style="flex:1;">w</div><div class="key" style="flex:1;">e</div><div class="key" style="flex:1;">r</div><div class="key" style="flex:1;">t</div><div class="key" style="flex:1;">y</div><div class="key" style="flex:1;">u</div><div class="key" style="flex:1;">i</div><div class="key" style="flex:1;">o</div><div class="key" style="flex:1;">p</div></div><div class="row" style="padding:0 26px;"><div class="key" style="flex:1;">a</div><div class="key" style="flex:1;">s</div><div class="key" style="flex:1;">d</div><div class="key" style="flex:1;">f</div><div class="key" style="flex:1;">g</div><div class="key" style="flex:1;">h</div><div class="key" style="flex:1;">j</div><div class="key" style="flex:1;">k</div><div class="key" style="flex:1;">l</div></div><div class="row" style="padding:0 6px;"><div class="key" style="flex:1.4;font-size:40px;">英</div><div class="key" style="flex:1;">z</div><div class="key" style="flex:1;">x</div><div class="key" style="flex:1;">c</div><div class="key" style="flex:1;">v</div><div class="key" style="flex:1;">b</div><div class="key" style="flex:1;">n</div><div class="key" style="flex:1;">m</div><div class="key" style="flex:1.4;font-size:44px;">⌫</div></div><div class="row" style="padding:0 6px;"><div class="key" style="flex:1.2;">，</div><div class="key" style="flex:4.6;font-size:40px;">空格</div><div class="key" style="flex:1.2;">。</div><div class="key" style="flex:1.6;font-size:40px;">换行</div></div>
+</div></body></html>

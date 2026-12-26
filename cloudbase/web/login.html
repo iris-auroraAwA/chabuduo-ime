@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>差不多输入法 · 登录</title>
+<script src="config.js"></script>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; padding: 32px 18px 40px; background: #F6F1E7; color: #2B2B2B;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    display: flex; justify-content: center;
+  }
+  .wrap { width: 100%; max-width: 440px; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+  .logo {
+    width: 56px; height: 56px; border-radius: 16px; background: #F2A03D; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; line-height: 1;
+  }
+  .brand h1 { font-size: 20px; letter-spacing: 1px; }
+  .brand p { font-size: 13px; color: #8A7F6A; margin-top: 3px; }
+  .card {
+    background: #fff; border: 1px solid #E4DCCB; border-radius: 18px; padding: 22px 20px; margin-top: 14px;
+  }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .code-label { font-size: 12px; color: #8A7F6A; letter-spacing: 1px; text-align: center; }
+  .code { font-size: 34px; font-weight: 700; letter-spacing: 6px; text-align: center; color: #B9650F; margin-top: 6px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab {
+    flex: 1; padding: 10px 0; border-radius: 10px; border: 1px solid #E4DCCB; background: #FAF7F0;
+    color: #6B6456; font-size: 14px; cursor: pointer;
+  }
+  .tab.active { background: #FFF3DC; border-color: #E8912D; color: #B9650F; font-weight: 600; }
+  input {
+    width: 100%; height: 46px; border: 1px solid #E0D8C8; border-radius: 12px; padding: 0 14px;
+    font-size: 15px; color: #2B2B2B; background: #FCFAF5; margin-bottom: 12px; outline: none;
+  }
+  input:focus { border-color: #E8912D; background: #fff; }
+  button.primary {
+    width: 100%; height: 46px; border: 0; border-radius: 12px; background: #E8912D; color: #fff;
+    font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: 1px;
+  }
+  button.primary:disabled { opacity: .6; cursor: default; }
+  button.oauth {
+    width: 100%; height: 46px; border-radius: 12px; border: 1px solid #E4DCCB; background: #fff;
+    font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 10px;
+  }
+  button.oauth.qq { color: #12B7F5; border-color: #BFE9FA; background: #F4FCFF; }
+  button.oauth.wx { color: #07C160; border-color: #BFEFD5; background: #F3FDF8; }
+  button.oauth:disabled { color: #A9A294; border-color: #E4DCCB; background: #F6F3EC; cursor: default; }
+  .hint { font-size: 12px; color: #8A7F6A; margin-top: 12px; line-height: 1.6; min-height: 18px; }
+  .divider { display: flex; align-items: center; gap: 10px; color: #B3AA98; font-size: 12px; margin: 4px 0 4px; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #EFE8DA; }
+  .ok {
+    width: 62px; height: 62px; border-radius: 50%; background: #E8912D; color: #fff; font-size: 32px;
+    display: flex; align-items: center; justify-content: center; margin: 4px auto 14px;
+  }
+  .card h2 { font-size: 19px; text-align: center; }
+  .card p.done { font-size: 14px; color: #6B6456; line-height: 1.7; text-align: center; margin-top: 10px; }
+  .foot { text-align: center; font-size: 12px; color: #9A917F; margin-top: 20px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="logo">≈</div>
+    <div>
+      <h1>差不多输入法</h1>
+      <p>越用越不懂你 · 登录以开启云同步</p>
+    </div>
+  </div>
+
+  <div id="novar" class="card hidden">
+    <h2 style="font-size:16px;">还没有配置登录页</h2>
+    <p class="hint">请把 <b>config.example.js</b> 复制为 <b>config.js</b>，填上云函数 HTTP 访问服务地址（apiBase），再上传到静态网站托管。</p>
+  </div>
+
+  <div id="main">
+    <div class="card">
+      <div class="code-label">请确认这组授权码与 App 里显示的一致</div>
+      <div class="code" id="userCode">----</div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button id="tabLogin" class="tab active" type="button">邮箱登录</button>
+        <button id="tabRegister" class="tab" type="button">注册新账号</button>
+      </div>
+      <input id="email" type="email" placeholder="邮箱" autocomplete="email">
+      <input id="password" type="password" placeholder="密码（至少 6 位）" autocomplete="current-password">
+      <button id="emailSubmit" class="primary" type="button">登录并授权</button>
+      <p class="hint" id="emailHint">个人开发者无需企业资质：邮箱账号即可开启云同步，同步的只有设置和词频。</p>
+    </div>
+
+    <div class="card">
+      <div class="divider"><span>或者用第三方账号</span></div>
+      <button id="qqBtn" class="oauth qq" type="button">QQ 登录</button>
+      <button id="wxBtn" class="oauth wx" type="button">微信登录</button>
+      <p class="hint" id="oauthHint"></p>
+    </div>
+  </div>
+
+  <div id="done" class="card hidden center">
+    <div class="ok">✓</div>
+    <h2>已登录并授权</h2>
+    <p class="done" id="doneMsg">请返回「差不多输入法」，App 会自动完成登录。</p>
+  </div>
+
+  <p class="foot">只同步「差不多设置」与「越用越不懂你」词频（词 + 次数）<br>输入内容、拼音串、上下文永不上传</p>
+</div>
+
+<script>
+(function () {
+  var cfg = window.CHABUDUO_CONFIG || {};
+  var apiBase = String(cfg.apiBase || '').replace(/\/+$/, '');
+  var params = new URLSearchParams(location.search);
+  var userCode = String(params.get('code') || '').trim().toUpperCase();
+  var mode = 'login';
+  function $(id) { return document.getElementById(id); }
+  function show(el) { el.classList.remove('hidden'); }
+  function hide(el) { el.classList.add('hidden'); }
+
+  if (!apiBase || apiBase.indexOf('YOUR-ENV-ID') >= 0) {
+    show($('novar'));
+    hide($('main'));
+    return;
+  }
+  $('userCode').textContent = userCode || '请从 App 内发起登录';
+
+  fetch(apiBase + '/auth/providers')
+    .then(function (r) { return r.json(); })
+    .then(function (p) {
+      if (!p.qq) {
+        $('qqBtn').disabled = true;
+        $('qqBtn').textContent = 'QQ 登录（未配置 QQ_APP_ID）';
+      }
+      if (!p.wechat) {
+        $('wxBtn').disabled = true;
+        $('wxBtn').textContent = '微信登录（需企业/个体工商户资质，未配置）';
+      }
+    })
+    .catch(function () {
+      $('oauthHint').textContent = '连接服务器失败，请检查 config.js 中的 apiBase 是否正确。';
+    });
+
+  $('tabLogin').onclick = function () {
+    mode = 'login';
+    $('tabLogin').classList.add('active');
+    $('tabRegister').classList.remove('active');
+    $('emailSubmit').textContent = '登录并授权';
+    $('emailHint').textContent = '个人开发者无需企业资质：邮箱账号即可开启云同步，同步的只有设置和词频。';
+  };
+  $('tabRegister').onclick = function () {
+    mode = 'register';
+    $('tabRegister').classList.add('active');
+    $('tabLogin').classList.remove('active');
+    $('emailSubmit').textContent = '注册并授权';
+    $('emailHint').textContent = '注册一个邮箱账号，立即开启云同步。';
+  };
+
+  $('qqBtn').onclick = function () {
+    if (!userCode) { $('oauthHint').textContent = '请从 App 内发起登录。'; return; }
+    location.href = apiBase + '/auth/oauth/qq/start?code=' + encodeURIComponent(userCode);
+  };
+  $('wxBtn').onclick = function () {
+    if (!userCode) { $('oauthHint').textContent = '请从 App 内发起登录。'; return; }
+    location.href = apiBase + '/auth/oauth/wechat/start?code=' + encodeURIComponent(userCode);
+  };
+
+  function errorText(code) {
+    switch (code) {
+      case 'invalid_credentials': return '邮箱或密码不对。';
+      case 'email_taken': return '这个邮箱已注册，请直接登录。';
+      case 'invalid_email': return '邮箱格式不对。';
+      case 'invalid_password': return '密码至少 6 位。';
+      case 'invalid_code': return '授权码无效或已使用，请回到 App 重新发起登录。';
+      case 'expired': return '授权码已过期，请回到 App 重新发起登录。';
+      case 'unauthorized': return '登录状态已失效，请重新登录。';
+      default: return '操作失败：' + (code || '未知错误');
+    }
+  }
+
+  $('emailSubmit').onclick = function () {
+    var email = $('email').value.trim();
+    var password = $('password').value;
+    if (!userCode) { $('emailHint').textContent = '请从 App 内发起登录。'; return; }
+    if (!email || !password) { $('emailHint').textContent = '请填写邮箱和密码。'; return; }
+    var btn = $('emailSubmit');
+    btn.disabled = true;
+    fetch(apiBase + '/auth/email/' + mode, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: email, password: password })
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(errorText(res.j && res.j.error));
+        return fetch(apiBase + '/auth/device/approve', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: 'Bearer ' + res.j.token },
+          body: JSON.stringify({ userCode: userCode })
+        }).then(function (r2) { return r2.json().then(function (j2) { return { ok: r2.ok, j: j2, user: res.j }; }); });
+      })
+      .then(function (res2) {
+        if (!res2.ok) throw new Error(errorText(res2.j && res2.j.error));
+        hide($('main'));
+        show($('done'));
+        $('doneMsg').textContent = '已登录：' + (res2.user.name || res2.user.email) + '。请返回「差不多输入法」，App 会自动完成登录。';
+      })
+      .catch(function (e) {
+        $('emailHint').textContent = e.message || '网络错误，请重试。';
+        btn.disabled = false;
+      });
+  };
+})();
+</script>
+</body>
+</html>

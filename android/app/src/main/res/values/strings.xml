@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">差不多输入法</string>
+    <string name="ime_name">差不多输入法</string>
+    <string name="subtype_label">差不多拼音</string>
+    <string name="settings_title">差不多设置</string>
+    <string name="privacy_title">隐私政策</string>
+    <string name="cloud_login_title">云同步登录</string>
+</resources>
