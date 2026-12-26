@@ -113,7 +113,6 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 手机上：打开「差不多输入法」→ 同意隐私政策 → ① 去启用 → ② 切换输入法 → ③ 在测试框里打 `shoudao`。
 云同步界面已隐藏，后台推送能力保留（配置仍保存在本地设置里，可通过 `CloudSync` 继续工作）。
-上架 vivo 见 [`android/store/vivo-listing.md`](android/store/vivo-listing.md) 与 [`android/store/vivo-compliance-checklist.md`](android/store/vivo-compliance-checklist.md)。
 
 ### Windows（Windows 10/11 x64）
 
@@ -166,7 +165,6 @@ cd macos
 - [发布检查清单](docs/release-checklist.md)：三端发布前逐项核对
 - [CloudBase 部署说明](cloudbase/README.md)：云函数接口、登录方式配置、个人/企业主体资质
 - [Android 说明](android/README.md) · [Windows 说明](windows/README.md) · [macOS 说明](macos/README.md)
-- [vivo 上架文案](android/store/vivo-listing.md) · [vivo 合规清单](android/store/vivo-compliance-checklist.md)
 
 ## 声明
 

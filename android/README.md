@@ -67,12 +67,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 在「差不多设置 → 云同步」中填写云服务地址（CloudBase 云函数 HTTP 路径）、点「登录并授权」用邮箱 / QQ / 微信完成设备码登录，再打开「开启云同步」。只同步设置与词频（词 + 次数），输入内容、拼音串、上下文永不上传；可随时关闭、注销或「删除云端账号与数据」。未登录 / 未开启时完全离线静默。
 
-若只做纯离线版上架，移除 `INTERNET` 权限与 `CloudLoginActivity`、去掉 `SettingsActivity` 的 `buildCloudCard()` 即可（详见 `store/vivo-listing.md` 末尾）。
+若只做纯离线版上架，移除 `INTERNET` 权限与 `CloudLoginActivity`、去掉 `SettingsActivity` 的 `buildCloudCard()` 即可。
 
 ## 上架 vivo 应用商店
 
-- 文案、权限说明、审核测试路径：`store/vivo-listing.md`
-- 合规清单（含需自行办理的资质）：`store/vivo-compliance-checklist.md`
 - 图标 512：`store/icon_512.png`
 - 截图 1080×1920 ×4：`store/screenshots/`
 - 隐私政策网页：`store/privacy.html`（部署到公网后填入后台）
