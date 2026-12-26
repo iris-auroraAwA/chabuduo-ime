@@ -36,6 +36,7 @@ class SettingsActivity : Activity() {
     private var cloudAccountView: TextView? = null
     private var cloudSwitch: Switch? = null
     private var serverEdit: EditText? = null
+    private var layoutGroup: RadioGroup? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,6 +54,10 @@ class SettingsActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        layoutGroup?.let { group ->
+            val target = group.getChildAt(settings.keyboardLayout.coerceIn(0, 1)) as? RadioButton
+            if (target != null && group.checkedRadioButtonId != target.id) group.check(target.id)
+        }
         updateCloudUi()
     }
 
@@ -81,6 +86,33 @@ class SettingsActivity : Activity() {
         )
 
         root.addView(Ui.text(this, "差不多设置", 24f, Ui.INK, true))
+
+        // 键盘布局：全键盘 / 九宫格
+        val layoutCard = Ui.card(this)
+        layoutCard.addView(Ui.text(this, "键盘布局", 16f, Ui.INK, true))
+        val layoutGroup = RadioGroup(this)
+        layoutGroup.orientation = RadioGroup.VERTICAL
+        val layoutLabels = listOf(
+            "全键盘（26 键）—— 熟悉的全拼输入",
+            "九宫格（9 键）—— 按数字拼音选词，键盘上也可一键切换"
+        )
+        layoutLabels.forEachIndexed { index, label ->
+            val rb = RadioButton(this)
+            rb.id = View.generateViewId()
+            rb.text = label
+            rb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            rb.setTextColor(Ui.INK)
+            rb.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 6))
+            layoutGroup.addView(rb)
+            if (index == settings.keyboardLayout) layoutGroup.check(rb.id)
+        }
+        this.layoutGroup = layoutGroup
+        layoutGroup.setOnCheckedChangeListener { _, checkedId ->
+            val rb = findViewById<RadioButton>(checkedId) ?: return@setOnCheckedChangeListener
+            settings.keyboardLayout = layoutGroup.indexOfChild(rb)
+        }
+        layoutCard.addView(layoutGroup)
+        root.addView(layoutCard)
 
         // 强度
         val card1 = Ui.card(this)

@@ -174,7 +174,8 @@ final class CandidatePanel: NSPanel {
         let height = bounds.height
         let mutedColor = NSColor(calibratedRed: 0.6, green: 0.57, blue: 0.5, alpha: 1)
         let inkColor = NSColor(calibratedRed: 0.17, green: 0.17, blue: 0.17, alpha: 1)
-        let amberDark = NSColor(calibratedRed: 0.76, green: 0.42, blue: 0.07, alpha: 1)
+        // 与 Android 端 Ui.AMBER_DARK(#B9650F) 对齐
+        let amberDark = NSColor(calibratedRed: 0.725, green: 0.396, blue: 0.059, alpha: 1)
         let bannerInk = NSColor(calibratedRed: 0.48, green: 0.31, blue: 0.04, alpha: 1)
 
         if mode == .candidates {

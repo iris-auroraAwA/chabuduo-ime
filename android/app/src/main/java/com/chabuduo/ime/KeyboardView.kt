@@ -5,6 +5,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
+import android.text.SpannableString
+import android.text.style.AbsoluteSizeSpan
 import android.util.StateSet
 import android.util.TypedValue
 import android.view.Gravity
@@ -21,6 +23,7 @@ class KeyboardView(context: Context, private val listener: Listener) : LinearLay
 
     interface Listener {
         fun onLetter(c: Char)
+        fun onT9Key(digit: Char)
         fun onBackspace()
         fun onSpace()
         fun onEnter()
@@ -28,6 +31,7 @@ class KeyboardView(context: Context, private val listener: Listener) : LinearLay
         fun onPickCandidate(index: Int)
         fun onPage(delta: Int)
         fun onToggleMode()
+        fun onToggleLayout()
         fun onUndo()
     }
 
@@ -44,6 +48,8 @@ class KeyboardView(context: Context, private val listener: Listener) : LinearLay
     private val bannerAction = TextView(context)
     private var bannerActionMode = BannerAction.NONE
     private var modeKey: TextView? = null
+    private val keysBox = LinearLayout(context)
+    private var nineKey = false
 
     init {
         orientation = VERTICAL
@@ -51,8 +57,24 @@ class KeyboardView(context: Context, private val listener: Listener) : LinearLay
         setPadding(0, dp(6), 0, dp(8))
         buildBanner()
         buildCandidateBar()
-        buildKeys()
+        keysBox.orientation = VERTICAL
+        addView(keysBox)
+        setLayout(false)
     }
+
+    /** 切换 26 键全键盘 / 九宫格（9 键），设置页和键盘左下快捷键共用 */
+    fun setLayout(nine: Boolean) {
+        if (nine == nineKey && keysBox.childCount > 0) return
+        nineKey = nine
+        keysBox.removeAllViews()
+        modeKey = null
+        if (nine) buildNineKeys() else buildKeys()
+        setMode(lastEnglish)
+    }
+
+    private var lastEnglish = false
+
+    fun isNineKey(): Boolean = nineKey
 
     // ------------------------------------------------------------------ banner
 
@@ -148,7 +170,8 @@ class KeyboardView(context: Context, private val listener: Listener) : LinearLay
     ) {
         candidateRow.removeAllViews()
         if (composing.isEmpty()) {
-            candidateRow.addView(label("打个拼音试试，比如 shoudao", Color.parseColor("#9A917F"), 14f, false))
+            val hint = if (nineKey) "点数字打拼音，比如 7468326（shoudao）" else "打个拼音试试，比如 shoudao"
+            candidateRow.addView(label(hint, Color.parseColor("#9A917F"), 14f, false))
         } else {
             val pinyinView = label(composing, Color.parseColor("#9A917F"), 15f, false)
             pinyinView.setPadding(dp(2), 0, dp(12), 0)
@@ -196,6 +219,40 @@ class KeyboardView(context: Context, private val listener: Listener) : LinearLay
 
     // -------------------------------------------------------------------- keys
 
+    private fun buildNineKeys() {
+        val row1 = addRow(topDp = 8, sideDp = 6)
+        addT9Key(row1, '2', "ABC")
+        addT9Key(row1, '3', "DEF")
+        addT9Key(row1, '4', "GHI")
+        addKey(row1, "⌫", 1f) { listener.onBackspace() }
+
+        val row2 = addRow(topDp = 6, sideDp = 6)
+        addT9Key(row2, '5', "JKL")
+        addT9Key(row2, '6', "MNO")
+        addT9Key(row2, '7', "PQRS")
+        modeKey = addKey(row2, "英", 1f) { listener.onToggleMode() }
+
+        val row3 = addRow(topDp = 6, sideDp = 6)
+        addT9Key(row3, '8', "TUV")
+        addT9Key(row3, '9', "WXYZ")
+        addKey(row3, "，", 1f) { listener.onPunct("，") }
+        addKey(row3, "。", 1f) { listener.onPunct("。") }
+
+        val row4 = addRow(topDp = 6, sideDp = 6)
+        addKey(row4, "全键盘", 1.7f) { listener.onToggleLayout() }
+        addKey(row4, "空格", 3.2f) { listener.onSpace() }
+        addKey(row4, "换行", 1.7f) { listener.onEnter() }
+    }
+
+    private fun addT9Key(row: LinearLayout, digit: Char, letters: String) {
+        val span = SpannableString("$digit\n$letters")
+        span.setSpan(AbsoluteSizeSpan(20, true), 0, 1, 0)
+        span.setSpan(AbsoluteSizeSpan(11, true), 2, span.length, 0)
+        val tv = addKey(row, span, 1f) { listener.onT9Key(digit) }
+        tv.setLineSpacing(0f, 0.92f)
+        tv.setTextColor(Color.parseColor("#2B2B2B"))
+    }
+
     private fun buildKeys() {
         val row1 = addRow(topDp = 8, sideDp = 6)
         for (c in "qwertyuiop") {
@@ -229,11 +286,11 @@ class KeyboardView(context: Context, private val listener: Listener) : LinearLay
         lp.topMargin = dp(topDp)
         row.layoutParams = lp
         row.setPadding(dp(sideDp), 0, dp(sideDp), 0)
-        addView(row)
+        keysBox.addView(row)
         return row
     }
 
-    private fun addKey(row: LinearLayout, label: String, weight: Float, onClick: () -> Unit): TextView {
+    private fun addKey(row: LinearLayout, label: CharSequence, weight: Float, onClick: () -> Unit): TextView {
         val tv = TextView(context)
         tv.text = label
         tv.gravity = Gravity.CENTER
@@ -249,6 +306,7 @@ class KeyboardView(context: Context, private val listener: Listener) : LinearLay
     }
 
     fun setMode(english: Boolean) {
+        lastEnglish = english
         modeKey?.text = if (english) "中" else "英"
     }
 

@@ -190,20 +190,21 @@ bool EnableInputMethod() {
     return true;
 }
 
-// ------------------------------------------------------------ 主题（QQ 输入法风格：白底 + 蓝色强调）
+// ------------------------------------------------------------ 主题（与 Android 端统一：暖纸底 + 琥珀强调 #E8912D）
 
 const COLORREF kWhite = RGB(255, 255, 255);
-const COLORREF kSide = RGB(245, 246, 248);
-const COLORREF kInk = RGB(51, 51, 51);
-const COLORREF kMuted = RGB(140, 144, 152);
-const COLORREF kBlue = RGB(0, 153, 255);
-const COLORREF kBlueHover = RGB(0, 132, 224);
-const COLORREF kBlueDark = RGB(0, 120, 215);
-const COLORREF kBlueSoft = RGB(232, 244, 255);
-const COLORREF kBlueBorder = RGB(178, 222, 255);
-const COLORREF kBorder = RGB(229, 231, 235);
-const COLORREF kHover = RGB(244, 246, 249);
-const COLORREF kLine = RGB(238, 240, 243);
+const COLORREF kSide = RGB(246, 241, 231);      // #F6F1E7（Ui.PAPER）
+const COLORREF kInk = RGB(43, 43, 43);          // #2B2B2B（Ui.INK）
+const COLORREF kMuted = RGB(138, 127, 106);     // #8A7F6A（Ui.MUTED）
+const COLORREF kAmber = RGB(232, 145, 45);      // #E8912D（Ui.AMBER）
+const COLORREF kAmberHover = RGB(209, 125, 26);
+const COLORREF kAmberDark = RGB(185, 101, 15);  // #B9650F（Ui.AMBER_DARK）
+const COLORREF kAmberSoft = RGB(255, 240, 214); // #FFF0D6
+const COLORREF kAmberBorder = RGB(242, 195, 125);
+const COLORREF kBorder = RGB(228, 220, 203);    // #E4DCCB（Ui.LINE）
+const COLORREF kHover = RGB(247, 242, 232);
+const COLORREF kLine = RGB(238, 231, 217);
+const COLORREF kControlBorder = RGB(196, 186, 170);
 
 struct Ui {
     int page = 0;
@@ -266,8 +267,8 @@ int Tw(HDC dc, const wchar_t* s, HFONT f) {
 
 void Radio(HDC dc, int cx, int cy, bool on) {
     int r = S(8);
-    HBRUSH b = CreateSolidBrush(on ? kBlue : kWhite);
-    HPEN p = CreatePen(PS_SOLID, 1, on ? kBlue : RGB(180, 184, 192));
+    HBRUSH b = CreateSolidBrush(on ? kAmber : kWhite);
+    HPEN p = CreatePen(PS_SOLID, 1, on ? kAmber : kControlBorder);
     HGDIOBJ ob = SelectObject(dc, b);
     HGDIOBJ op = SelectObject(dc, p);
     Ellipse(dc, cx - r, cy - r, cx + r, cy + r);
@@ -286,7 +287,7 @@ void Radio(HDC dc, int cx, int cy, bool on) {
 }
 
 void Checkbox(HDC dc, RECT box, bool on) {
-    FillRound(dc, box, S(4), on ? kBlue : kWhite, on ? kBlue : RGB(180, 184, 192));
+    FillRound(dc, box, S(4), on ? kAmber : kWhite, on ? kAmber : kControlBorder);
     if (on) {
         HPEN pen = CreatePen(PS_SOLID, S(2), kWhite);
         HGDIOBJ op = SelectObject(dc, pen);
@@ -301,10 +302,10 @@ void Checkbox(HDC dc, RECT box, bool on) {
 
 void Button(HDC dc, const RECT& r, const wchar_t* text, bool primary, bool hover) {
     if (primary) {
-        FillRound(dc, r, S(6), hover ? kBlueHover : kBlue, hover ? kBlueHover : kBlue);
+        FillRound(dc, r, S(6), hover ? kAmberHover : kAmber, hover ? kAmberHover : kAmber);
         Txt(dc, text, r, g_fBtn, kWhite, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     } else {
-        FillRound(dc, r, S(6), hover ? kHover : kWhite, hover ? RGB(200, 205, 212) : RGB(208, 213, 220));
+        FillRound(dc, r, S(6), hover ? kHover : kWhite, hover ? kAmberBorder : kBorder);
         Txt(dc, text, r, g_fBtn, kInk, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     }
 }
@@ -351,7 +352,7 @@ void PaintUi(HDC dc, const RECT& rc) {
 
     // 侧栏顶部：图标 + 名称
     RECT logo = {S(20), S(22), S(46), S(48)};
-    FillRound(dc, logo, S(8), kBlue, kBlue);
+    FillRound(dc, logo, S(8), kAmber, kAmber);
     RECT lr = logo;
     Txt(dc, L"≈", lr, g_fApp, kWhite, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     RECT nr = {S(54), S(22), S(146), S(48)};
@@ -361,14 +362,14 @@ void PaintUi(HDC dc, const RECT& rc) {
         RECT r = g_rNav[i];
         bool sel = g_ui.page == i;
         bool hov = g_ui.hover == 8 + i;
-        if (sel) FillRound(dc, r, S(6), kBlueSoft, kBlueSoft);
+        if (sel) FillRound(dc, r, S(6), kAmberSoft, kAmberSoft);
         else if (hov) FillRound(dc, r, S(6), kHover, kHover);
         RECT ntr = {r.left + S(22), r.top, r.right, r.bottom};
-        Txt(dc, kNavName[i], ntr, sel ? g_fBodyB : g_fBody, sel ? kBlueDark : kInk,
+        Txt(dc, kNavName[i], ntr, sel ? g_fBodyB : g_fBody, sel ? kAmberDark : kInk,
             DT_LEFT | DT_VCENTER | DT_SINGLELINE);
         if (sel) {
             RECT bar = {r.left, r.top + S(10), r.left + S(3), r.bottom - S(10)};
-            HBRUSH bb = CreateSolidBrush(kBlue);
+            HBRUSH bb = CreateSolidBrush(kAmber);
             FillRect(dc, &bar, bb);
             DeleteObject(bb);
         }
@@ -388,12 +389,12 @@ void PaintUi(HDC dc, const RECT& rc) {
             bool sel = g_ui.level == i + 1;
             bool hov = g_ui.hover == i;
             RECT r = g_rOpt[i];
-            if (sel) FillRound(dc, r, S(8), kBlueSoft, kBlueBorder);
+            if (sel) FillRound(dc, r, S(8), kAmberSoft, kAmberBorder);
             else if (hov) FillRound(dc, r, S(8), kHover, kHover);
             int cy = (r.top + r.bottom) / 2;
             Radio(dc, r.left + S(20), cy, sel);
             RECT nameR = {r.left + S(42), r.top, r.right, r.bottom};
-            Txt(dc, kLevelName[i], nameR, g_fBodyB, sel ? kBlueDark : kInk,
+            Txt(dc, kLevelName[i], nameR, g_fBodyB, sel ? kAmberDark : kInk,
                 DT_LEFT | DT_VCENTER | DT_SINGLELINE);
             int nw = Tw(dc, kLevelName[i], g_fBodyB);
             RECT descR = {r.left + S(42) + nw + S(12), r.top, r.right, r.bottom};
@@ -429,7 +430,7 @@ void PaintUi(HDC dc, const RECT& rc) {
         Txt(dc, L"关于", tr, g_fTitle, kInk, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
         RECT icon = {S(172), S(78), S(228), S(134)};
-        FillRound(dc, icon, S(14), kBlue, kBlue);
+        FillRound(dc, icon, S(14), kAmber, kAmber);
         RECT ir = icon;
         Txt(dc, L"≈", ir, g_fIcon, kWhite, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 

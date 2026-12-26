@@ -8,14 +8,16 @@ namespace {
 
 constexpr wchar_t kClassName[] = L"ChabuduoCandidateWindow";
 
-const COLORREF kInk = RGB(40, 40, 40);
-const COLORREF kMuted = RGB(130, 130, 130);
-const COLORREF kBlue = RGB(51, 153, 255);
-const COLORREF kBlueDark = RGB(0, 102, 204);
-const COLORREF kBlueSoft = RGB(230, 244, 255);
-const COLORREF kBannerBg = RGB(235, 246, 255);
-const COLORREF kBannerInk = RGB(0, 82, 160);
-const COLORREF kBorder = RGB(190, 190, 190);
+// 与 Android 端同一套暖纸琥珀色（Ui.kt / KeyboardView.kt）
+const COLORREF kInk = RGB(43, 43, 43);          // #2B2B2B
+const COLORREF kMuted = RGB(138, 127, 106);     // #8A7F6A
+const COLORREF kAmber = RGB(232, 145, 45);      // #E8912D
+const COLORREF kAmberDark = RGB(185, 101, 15);  // #B9650F（首选文字与安卓一致）
+const COLORREF kAmberSoft = RGB(255, 240, 214); // #FFF0D6
+const COLORREF kAmberBorder = RGB(242, 195, 125);
+const COLORREF kBannerBg = RGB(255, 243, 220);  // #FFF3DC
+const COLORREF kBannerInk = RGB(122, 78, 11);   // #7A4E0B
+const COLORREF kBorder = RGB(224, 216, 200);    // #E0D8C8
 
 }  // namespace
 
@@ -233,7 +235,7 @@ void CandidateWindow::Paint(HDC hdc) {
     FillRect(hdc, &rc, bg);
     DeleteObject(bg);
 
-    HPEN borderPen = CreatePen(PS_SOLID, 1, banner ? kBlue : kBorder);
+    HPEN borderPen = CreatePen(PS_SOLID, 1, banner ? kAmber : kBorder);
     HGDIOBJ oldPen = SelectObject(hdc, borderPen);
     HGDIOBJ oldBrush = SelectObject(hdc, GetStockObject(NULL_BRUSH));
     Rectangle(hdc, 0, 0, width_, height_);
@@ -261,25 +263,25 @@ void CandidateWindow::Paint(HDC hdc) {
             RECT r = candidateRects_[i];
             const bool sel = (i == 0);
             if (sel) {
-                HBRUSH blue = CreateSolidBrush(kBlue);
-                HPEN pen = CreatePen(PS_SOLID, 1, kBlue);
+                HBRUSH soft = CreateSolidBrush(kAmberSoft);
+                HPEN pen = CreatePen(PS_SOLID, 1, kAmberBorder);
                 HGDIOBJ op = SelectObject(hdc, pen);
-                HGDIOBJ ob = SelectObject(hdc, blue);
+                HGDIOBJ ob = SelectObject(hdc, soft);
                 RoundRect(hdc, r.left, r.top, r.right, r.bottom, Scale(6), Scale(6));
                 SelectObject(hdc, ob);
                 SelectObject(hdc, op);
                 DeleteObject(pen);
-                DeleteObject(blue);
+                DeleteObject(soft);
             }
             wchar_t num[8] = {0};
             wsprintfW(num, L"%d", (int)i + 1);
             RECT nr = {r.left + Scale(7), r.top, r.left + Scale(17), r.bottom};
             SelectObject(hdc, fontSmall_);
-            SetTextColor(hdc, sel ? RGB(255, 255, 255) : kMuted);
+            SetTextColor(hdc, sel ? kAmberDark : kMuted);
             DrawTextW(hdc, num, (int)wcslen(num), &nr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
             RECT wr = {r.left + Scale(16), r.top, r.right - Scale(4), r.bottom};
             SelectObject(hdc, sel ? fontBold_ : fontText_);
-            SetTextColor(hdc, sel ? RGB(255, 255, 255) : kInk);
+            SetTextColor(hdc, sel ? kAmberDark : kInk);
             DrawTextW(hdc, candidates_[i].c_str(), (int)candidates_[i].size(), &wr,
                       DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
         }
@@ -323,15 +325,15 @@ void CandidateWindow::Paint(HDC hdc) {
                   DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
 
         if (hasButton_) {
-            HBRUSH blue = CreateSolidBrush(kBlue);
-            HPEN pen = CreatePen(PS_SOLID, 1, kBlue);
+            HBRUSH amber = CreateSolidBrush(kAmber);
+            HPEN pen = CreatePen(PS_SOLID, 1, kAmber);
             HGDIOBJ op = SelectObject(hdc, pen);
-            HGDIOBJ ob = SelectObject(hdc, blue);
-            RoundRect(hdc, buttonRect_.left, buttonRect_.top, buttonRect_.right, buttonRect_.bottom, Scale(4), Scale(4));
+            HGDIOBJ ob = SelectObject(hdc, amber);
+            RoundRect(hdc, buttonRect_.left, buttonRect_.top, buttonRect_.right, buttonRect_.bottom, Scale(6), Scale(6));
             SelectObject(hdc, ob);
             SelectObject(hdc, op);
             DeleteObject(pen);
-            DeleteObject(blue);
+            DeleteObject(amber);
 
             SelectObject(hdc, fontButton_);
             SetTextColor(hdc, RGB(255, 255, 255));

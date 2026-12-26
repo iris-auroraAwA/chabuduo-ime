@@ -17,6 +17,11 @@ class ImeSettings(context: Context) {
         get() = prefs.getBoolean(KEY_SMART, true)
         set(value) = prefs.edit().putBoolean(KEY_SMART, value).apply()
 
+    /** 键盘布局：0 全键盘(26键) / 1 九宫格(9键) */
+    var keyboardLayout: Int
+        get() = prefs.getInt(KEY_LAYOUT, 0)
+        set(value) = prefs.edit().putInt(KEY_LAYOUT, value).apply()
+
     var privacyAgreed: Boolean
         get() = prefs.getBoolean(KEY_PRIVACY, false)
         set(value) = prefs.edit().putBoolean(KEY_PRIVACY, value).apply()
@@ -109,6 +114,7 @@ class ImeSettings(context: Context) {
     companion object {
         private const val KEY_LEVEL = "level"
         private const val KEY_SMART = "smart_learning"
+        private const val KEY_LAYOUT = "keyboard_layout"
         private const val KEY_PRIVACY = "privacy_agreed"
         private const val KEY_CLOUD_ENABLED = "cloud_enabled"
         private const val KEY_CLOUD_API = "cloud_api_base"

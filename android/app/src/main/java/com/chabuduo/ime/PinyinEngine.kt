@@ -17,6 +17,8 @@ class PinyinEngine(private val context: Context) {
 
     private val table = HashMap<String, List<Entry>>()
     private var sortedKeys: Array<String> = emptyArray()
+    /** 与 sortedKeys 一一对应的九宫格数字串（abc→2 … wxyz→9），字母序与数字序单调一致，仍有序 */
+    private var t9Keys: Array<String> = emptyArray()
     private val lock = Any()
 
     @Volatile
@@ -44,6 +46,7 @@ class PinyinEngine(private val context: Context) {
             }
             table.putAll(map)
             sortedKeys = table.keys.sorted().toTypedArray()
+            t9Keys = Array(sortedKeys.size) { i -> toDigits(sortedKeys[i]) }
             loaded = true
         }
     }
@@ -51,17 +54,27 @@ class PinyinEngine(private val context: Context) {
     fun candidates(input: String, limit: Int = 60): List<String> {
         if (input.isEmpty()) return emptyList()
         load()
-        val keys = sortedKeys
+        return query(sortedKeys, sortedKeys, input, limit)
+    }
+
+    /** 九宫格候选：输入数字串（2-9），匹配每位落在对应字母组的拼音前缀 */
+    fun t9Candidates(digits: String, limit: Int = 60): List<String> {
+        if (digits.isEmpty() || digits.any { it !in '2'..'9' }) return emptyList()
+        load()
+        return query(sortedKeys, t9Keys, digits, limit)
+    }
+
+    private fun query(keys: Array<String>, indexKeys: Array<String>, input: String, limit: Int): List<String> {
         var lo = 0
-        var hi = keys.size
+        var hi = indexKeys.size
         while (lo < hi) {
             val mid = (lo + hi) ushr 1
-            if (keys[mid] < input) lo = mid + 1 else hi = mid
+            if (indexKeys[mid] < input) lo = mid + 1 else hi = mid
         }
         val collected = ArrayList<Entry>(128)
         var i = lo
         var matchedKeys = 0
-        while (i < keys.size && matchedKeys < 24 && keys[i].startsWith(input)) {
+        while (i < keys.size && matchedKeys < 24 && indexKeys[i].startsWith(input)) {
             val list = table[keys[i]]
             if (list != null) {
                 for (e in list) {
@@ -82,5 +95,25 @@ class PinyinEngine(private val context: Context) {
             }
         }
         return out
+    }
+
+    companion object {
+        private fun digitOf(c: Char): Char = when (c) {
+            in 'a'..'c' -> '2'
+            in 'd'..'f' -> '3'
+            in 'g'..'i' -> '4'
+            in 'j'..'l' -> '5'
+            in 'm'..'o' -> '6'
+            in 'p'..'s' -> '7'
+            in 't'..'v' -> '8'
+            in 'w'..'z' -> '9'
+            else -> '0'
+        }
+
+        private fun toDigits(key: String): String {
+            val sb = StringBuilder(key.length)
+            for (c in key) sb.append(digitOf(c))
+            return sb.toString()
+        }
     }
 }

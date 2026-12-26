@@ -26,6 +26,7 @@ class ChabuduoInputMethodService : InputMethodService(), KeyboardView.Listener {
     private var candidates: List<String> = emptyList()
     private var page = 0
     private val pageSize = 9
+    private var nineKey = false
     private var englishMode = false
 
     private var lastRight: String? = null
@@ -49,15 +50,23 @@ class ChabuduoInputMethodService : InputMethodService(), KeyboardView.Listener {
     override fun onCreateInputView(): View {
         val view = KeyboardView(this, this)
         keyboardView = view
+        nineKey = settings.keyboardLayout == 1
+        view.setLayout(nineKey)
         view.setMode(englishMode)
         view.renderCandidates("", emptyList())
         return view
+    }
+
+    private fun syncLayout() {
+        nineKey = settings.keyboardLayout == 1
+        keyboardView?.setLayout(nineKey)
     }
 
     override fun onEvaluateFullscreenMode(): Boolean = false
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        syncLayout()
         resetTransientState()
     }
 
@@ -102,9 +111,32 @@ class ChabuduoInputMethodService : InputMethodService(), KeyboardView.Listener {
         refreshCandidates()
     }
 
+    override fun onT9Key(digit: Char) {
+        if (englishMode) {
+            currentInputConnection?.commitText(digit.toString(), 1)
+            return
+        }
+        cancelRecorrupt()
+        composing.append(digit)
+        refreshCandidates()
+    }
+
+    override fun onToggleLayout() {
+        nineKey = !nineKey
+        settings.keyboardLayout = if (nineKey) 1 else 0
+        composing.setLength(0)
+        candidates = emptyList()
+        page = 0
+        cancelRecorrupt()
+        keyboardView?.setLayout(nineKey)
+        keyboardView?.renderCandidates("", emptyList())
+    }
+
     private fun refreshCandidates() {
         val input = composing.toString()
-        candidates = if (input.isEmpty()) emptyList() else engine.candidates(input)
+        candidates = if (input.isEmpty()) emptyList()
+        else if (nineKey) engine.t9Candidates(input)
+        else engine.candidates(input)
         page = 0
         renderPage()
     }
