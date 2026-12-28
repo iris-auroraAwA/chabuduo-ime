@@ -169,3 +169,9 @@ cd macos
 ## 声明
 
 本项目是玩梗向趣味工具，请勿用于正式文书；重要内容请核对后再发送。Windows 端「差不多许可证」见 `windows/installer/license.txt`。
+
+---
+
+## License
+
+[MITNC-1.1](LICENSE) © 2026 iris-auroraAwA
