@@ -4,13 +4,13 @@
 
 - [ ] `core/dict/chabuduo.dict.tsv`、`chabuduo.rules.tsv` 为最新生成结果，且已同步到三端资源目录
 - [ ] 三端资源文件一致：`android/app/src/main/assets/`、`windows/build/`（由 `build.sh` 复制）、`macos/build/ChabuduoIM.app/Contents/Resources/`（由 `build.sh` 复制）
-- [ ] 版本号统一为 1.1.0（Android `versionName` / `versionCode=2`；Windows NSIS `APP_VERSION`；macOS `Info.plist` `CFBundleShortVersionString`/`CFBundleVersion=2`）
+- [ ] 版本号统一为 1.2.0（Android `versionName` / `versionCode=3`；Windows NSIS `APP_VERSION`；macOS `Info.plist` `CFBundleShortVersionString`/`CFBundleVersion=3`）
 
 ## 可选云同步（若启用）
 
 - [ ] 已开通腾讯云开发 CloudBase 环境，创建 4 个集合（`cd_device_codes` / `cd_users` / `cd_user_words` / `cd_user_settings`），权限设为「仅云函数可读写」
 - [ ] 已部署云函数 `api`（Node.js 18.15），配置环境变量 `AUTH_SECRET`、`PUBLIC_BASE`、`LOGIN_BASE`
-- [ ] 已部署 H5 登录页 `cloudbase/web/login.html`，且 `verifyUrl` 可公网 HTTPS 访问
+- [ ] 已部署 H5 登录页 `cloudbase/web/login.html` 与动效运行时 `cloudbase/web/cd-motion.js`（同目录上传），且 `verifyUrl` 可公网 HTTPS 访问
 - [ ] 如启用 QQ 登录：已申请 QQ 互联网站应用，配置 `QQ_APP_ID` / `QQ_APP_KEY` 与回调域名
 - [ ] 如启用微信登录：已具备企业/个体工商户资质，申请微信开放平台网站应用，配置 `WECHAT_APP_ID` / `WECHAT_APP_SECRET`
 - [ ] 云函数本地测试通过：`cd cloudbase/functions/api && node test/local_test.js`（34 项）
@@ -24,7 +24,7 @@
 - [ ] 隐私政策 `android/store/privacy.html` 已替换开发者名称与邮箱，并部署到公网 HTTPS
 - [ ] APP 备案号已取得；软著/电子版权认证等资质已准备（以 vivo 后台要求为准）
 - [ ] 用自有 keystore 签名 release 包：`gradle :app:assembleRelease` → `app-release.apk`
-- [ ] `aapt2 dump badging` 复核：包名、版本 1.1.0、targetSdk 35、仅 `INTERNET` + `BIND_INPUT_METHOD`（若纯离线版应无任何 `uses-permission`）
+- [ ] `aapt2 dump badging` 复核：包名、版本 1.2.0、targetSdk 35、仅 `INTERNET` + `BIND_INPUT_METHOD`（若纯离线版应无任何 `uses-permission`）
 - [ ] 真机验证：首启隐私弹窗 → 启用 → 切换 → `shoudao` → 空格上屏 → 「已为您优化」→ 将就原版 → 2 秒后再改 → 连点 3 次放行
 - [ ] 真机验证设置页：三档切换生效、关闭「越用越不懂你」后中招率下降、清空学习记录
 - [ ] 真机验证云同步卡片：填地址 → 登录授权 → 开启同步 → 注销 → 删除云端账号
@@ -54,4 +54,4 @@
 ## 发布物料
 
 - [ ] 三端安装包归档到 `dist/`（Android 已签名 APK、Windows 安装包与登录器、macOS zip 与登录器）
-- [ ] 在仓库打 tag（如 `v1.1.0`），记录词库统计（`core/dict/stats.json`）
+- [ ] 在仓库打 tag（如 `v1.2.0`），记录词库统计（`core/dict/stats.json`）

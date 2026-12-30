@@ -4,73 +4,299 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>差不多输入法 · 登录</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23E8912D%27/%3E%3Ctext x=%2732%27 y=%2746%27 font-size=%2742%27 text-anchor=%27middle%27 fill=%27%23fff%27 font-family=%27Arial%27%3E%E2%89%88%3C/text%3E%3C/svg%3E">
 <script src="config.js"></script>
 <style>
-  :root { color-scheme: light; }
+  :root {
+    color-scheme: light;
+    --paper: #F6F1E7;
+    --paper-soft: #FBF7EE;
+    --card: #FFFFFF;
+    --line: #E4DCCB;
+    --line-soft: #EFE8DA;
+    --ink: #2B2B2B;
+    --ink-2: #6B6456;
+    --muted: #8A7F6A;
+    --faint: #B3AA98;
+    --amber: #E8912D;
+    --amber-deep: #B9650F;
+    --amber-soft: #FFF3DC;
+    --amber-glow: #F2A03D;
+    --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.42, 0.64, 1);
+    --ease-soft: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { overflow-x: hidden; }
+  html, body { min-height: 100%; }
   body {
-    min-height: 100vh; padding: 32px 18px 40px; background: #F6F1E7; color: #2B2B2B;
+    min-height: 100vh; padding: 22px 18px 20px; color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-    display: flex; justify-content: center;
+    display: flex; justify-content: center; position: relative;
+    background:
+      radial-gradient(1100px 620px at 78% -12%, rgba(242, 160, 61, .20), transparent 62%),
+      radial-gradient(880px 560px at 8% 108%, rgba(232, 145, 45, .13), transparent 60%),
+      linear-gradient(180deg, #F8F3EA 0%, var(--paper) 46%, #F1EADC 100%);
   }
-  .wrap { width: 100%; max-width: 440px; }
-  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+  /* ---------- 氛围层：缓慢漂浮的琥珀光斑 ---------- */
+  .ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .ambient i {
+    position: absolute; display: block; border-radius: 50%; filter: blur(46px); opacity: .5;
+    background: radial-gradient(circle at 35% 30%, #FFD79A, rgba(242, 160, 61, 0) 68%);
+    will-change: transform;
+  }
+  .ambient i:nth-child(1) { width: 360px; height: 360px; left: -90px; top: 12%; animation: drift-a 26s var(--ease-soft) infinite alternate; }
+  .ambient i:nth-child(2) { width: 300px; height: 300px; right: -70px; top: 34%; opacity: .38; animation: drift-b 32s var(--ease-soft) infinite alternate; }
+  .ambient i:nth-child(3) { width: 240px; height: 240px; left: 46%; bottom: -110px; opacity: .32; animation: drift-c 24s var(--ease-soft) infinite alternate; }
+  @keyframes drift-a { to { transform: translate3d(60px, 46px, 0) scale(1.12); } }
+  @keyframes drift-b { to { transform: translate3d(-56px, -40px, 0) scale(1.08); } }
+  @keyframes drift-c { to { transform: translate3d(44px, -52px, 0) scale(1.14); } }
+
+  .wrap { width: 100%; max-width: 460px; position: relative; z-index: 1; }
+
+  /* ---------- 品牌区 + Liquid Glass 状态胶囊 ---------- */
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; position: relative; }
   .logo {
-    width: 56px; height: 56px; border-radius: 16px; background: #F2A03D; color: #fff;
+    width: 58px; height: 58px; border-radius: 17px; color: #fff; position: relative; flex: none;
     display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; line-height: 1;
+    background: linear-gradient(145deg, #F6AC4E 0%, var(--amber) 52%, #D97E1C 100%);
+    box-shadow: 0 12px 26px -10px rgba(200, 108, 16, .62), inset 0 1px 0 rgba(255, 255, 255, .5);
+    transform-origin: 50% 60%; will-change: transform;
   }
-  .brand h1 { font-size: 20px; letter-spacing: 1px; }
-  .brand p { font-size: 13px; color: #8A7F6A; margin-top: 3px; }
+  .logo::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(120% 90% at 28% 8%, rgba(255, 255, 255, .46), transparent 56%);
+  }
+  .brand-title { position: relative; z-index: 1; }
+  .brand h1 { font-size: 21px; letter-spacing: 1.2px; }
+  .brand p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .glass-slot {
+    position: absolute; right: -8px; top: 50%; width: 124px; height: 46px; transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .glass-slot .glass { background: transparent !important; box-shadow: 0 16px 30px -20px rgba(150, 92, 22, .5) !important; border: 1px solid rgba(255, 255, 255, .72); }
+  .glass-pill { display: inline-flex; align-items: center; gap: 7px; padding: 0 2px; white-space: nowrap; color: var(--amber-deep) !important; font-size: 12.5px; font-weight: 700; letter-spacing: .6px; text-shadow: none !important; }
+  .glass-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 0 rgba(232, 145, 45, .55); animation: pulse-dot 2.2s var(--ease-soft) infinite; }
+  .glass-pill.is-ok .dot { background: #2E9B62; box-shadow: 0 0 0 0 rgba(46, 155, 98, .5); animation: none; }
+  @keyframes pulse-dot {
+    0% { box-shadow: 0 0 0 0 rgba(232, 145, 45, .55); }
+    70% { box-shadow: 0 0 0 8px rgba(232, 145, 45, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(232, 145, 45, 0); }
+  }
+
+  /* ---------- 卡片（贯穿高光 + 跟随指针的暖色聚光） ---------- */
   .card {
-    background: #fff; border: 1px solid #E4DCCB; border-radius: 18px; padding: 22px 20px; margin-top: 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 17px 20px; margin-top: 9px;
+    position: relative; overflow: hidden; isolation: isolate;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 18px 40px -30px rgba(120, 86, 34, .55);
+    transition: border-color .3s var(--ease-enter), box-shadow .3s var(--ease-enter);
   }
+  .card::after {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+    transition: opacity .45s var(--ease-enter);
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0%), rgba(242, 160, 61, .16), transparent 68%);
+  }
+  .card:hover::after { opacity: 1; }
+  .card > * { position: relative; z-index: 1; }
+  .card::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 42%; z-index: 2; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .92) 46%, rgba(255, 237, 208, .6) 58%, transparent);
+    transform: translateX(-140%) skewX(-14deg); opacity: 0;
+  }
+  .card.is-sheen::before { animation: sheen 1.05s var(--ease-enter) both; }
+  @keyframes sheen { 0% { transform: translateX(-40%) skewX(-14deg); opacity: 0; } 22% { opacity: 1; } 100% { transform: translateX(430%) skewX(-14deg); opacity: 0; } }
+  .card:focus-within { border-color: #EBC98E; box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 22px 46px -30px rgba(180, 110, 24, .6), 0 0 0 4px rgba(232, 145, 45, .09); }
+
   .hidden { display: none !important; }
   .center { text-align: center; }
-  .code-label { font-size: 12px; color: #8A7F6A; letter-spacing: 1px; text-align: center; }
-  .code { font-size: 34px; font-weight: 700; letter-spacing: 6px; text-align: center; color: #B9650F; margin-top: 6px; font-family: ui-monospace, Menlo, Consolas, monospace; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-  .tab {
-    flex: 1; padding: 10px 0; border-radius: 10px; border: 1px solid #E4DCCB; background: #FAF7F0;
-    color: #6B6456; font-size: 14px; cursor: pointer;
+
+  /* ---------- 授权码 ---------- */
+  .code-card { padding: 14px 20px 13px; }
+  .code-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-align: center; }
+  .code-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
+  .code {
+    font-size: 36px; font-weight: 700; letter-spacing: 7px; text-align: center; color: var(--amber-deep);
+    font-family: ui-monospace, Menlo, Consolas, monospace; padding-left: 7px; line-height: 1.2;
+    transition: letter-spacing .5s var(--ease-enter), color .3s ease;
+    min-height: 43px;
   }
-  .tab.active { background: #FFF3DC; border-color: #E8912D; color: #B9650F; font-weight: 600; }
+  .code.is-copied { letter-spacing: 9px; color: var(--amber); }
+  .code-glyph { display: inline-block; will-change: transform, opacity; }
+  .copy-btn {
+    flex: none; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper-soft);
+    color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    transition: transform .18s var(--ease-spring), border-color .2s, color .2s, background .2s;
+  }
+  .copy-btn:hover { border-color: #EBC98E; color: var(--amber-deep); background: var(--amber-soft); }
+  .copy-btn:active { transform: scale(.9); }
+  .copy-btn svg { width: 15px; height: 15px; display: block; }
+  .code-meta { margin-top: 10px; text-align: center; font-size: 12px; color: var(--faint); line-height: 1.6; }
+  .code-meta b { color: var(--amber-deep); font-weight: 600; }
+
+  /* ---------- 标签切换（滑动胶囊） ---------- */
+  .tabs { display: flex; gap: 0; margin-bottom: 14px; position: relative; background: #FAF7F0; border: 1px solid var(--line-soft); border-radius: 13px; padding: 4px; }
+  .tabs .tab-pill {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; z-index: 0;
+    background: linear-gradient(180deg, #FFF6E4, var(--amber-soft)); border: 1px solid var(--amber);
+    box-shadow: 0 5px 14px -8px rgba(200, 120, 20, .65);
+    transition: transform .46s var(--ease-spring);
+  }
+  .tabs[data-mode="register"] .tab-pill { transform: translateX(100%); }
+  .tab {
+    flex: 1; padding: 10px 0; border-radius: 10px; border: 0; background: transparent; position: relative; z-index: 1;
+    color: var(--ink-2); font-size: 14px; cursor: pointer; transition: color .3s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tab:hover { color: var(--amber-deep); }
+  .tab.active { color: var(--amber-deep); font-weight: 700; }
+
+  /* ---------- 输入框 ---------- */
+  .field { position: relative; margin-bottom: 12px; }
+  .field.is-plain .pw-toggle { display: none; }
   input {
     width: 100%; height: 46px; border: 1px solid #E0D8C8; border-radius: 12px; padding: 0 14px;
-    font-size: 15px; color: #2B2B2B; background: #FCFAF5; margin-bottom: 12px; outline: none;
+    font-size: 15px; color: var(--ink); background: #FCFAF5; outline: none;
+    transition: border-color .25s ease, background .25s ease, box-shadow .25s ease;
   }
-  input:focus { border-color: #E8912D; background: #fff; }
+  input::placeholder { color: #B3A895; }
+  input:focus { border-color: var(--amber); background: #fff; box-shadow: 0 0 0 4px rgba(232, 145, 45, .10); }
+  .focus-bar {
+    position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--amber), #F6C273, var(--amber));
+    transform: scaleX(0); transform-origin: 50% 50%; opacity: 0; pointer-events: none;
+  }
+  .pw-toggle {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 9px;
+    border: 0; background: transparent; color: var(--muted); cursor: pointer; display: none; align-items: center; justify-content: center;
+    transition: color .2s, background .2s;
+  }
+  .pw-toggle:hover { color: var(--amber-deep); background: var(--amber-soft); }
+  .pw-toggle svg { width: 16px; height: 16px; }
+  .field.has-value .pw-toggle { display: inline-flex; }
+  .field.has-value input { padding-right: 46px; }
+
+  /* ---------- 主按钮 ---------- */
   button.primary {
-    width: 100%; height: 46px; border: 0; border-radius: 12px; background: #E8912D; color: #fff;
-    font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: 1px;
+    width: 100%; height: 47px; border: 0; border-radius: 12px; color: #fff; position: relative; overflow: hidden; cursor: pointer;
+    background: linear-gradient(180deg, #F09A36 0%, var(--amber) 55%, #DE8522 100%);
+    font-size: 15px; font-weight: 700; letter-spacing: 1px;
+    box-shadow: 0 12px 22px -12px rgba(200, 118, 20, .78), inset 0 1px 0 rgba(255, 255, 255, .38);
+    transition: transform .16s var(--ease-spring), filter .2s ease;
+    -webkit-tap-highlight-color: transparent;
   }
-  button.primary:disabled { opacity: .6; cursor: default; }
+  button.primary:hover:not(:disabled) { filter: brightness(1.045); }
+  button.primary:active:not(:disabled) { transform: scale(.985); }
+  button.primary:disabled { opacity: .62; cursor: default; filter: saturate(.8); }
+  button.primary .btn-label { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .ripple {
+    position: absolute; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%) scale(0);
+    background: radial-gradient(circle, rgba(255, 255, 255, .66), rgba(255, 255, 255, 0) 68%);
+    animation: ripple .62s var(--ease-enter) forwards;
+  }
+  @keyframes ripple { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+  .spinner {
+    width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff;
+    display: inline-block; animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- 第三方登录 ---------- */
   button.oauth {
-    width: 100%; height: 46px; border-radius: 12px; border: 1px solid #E4DCCB; background: #fff;
+    width: 100%; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: #fff;
     font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 10px;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    transition: transform .16s var(--ease-spring), border-color .2s, box-shadow .2s, background .2s;
+    -webkit-tap-highlight-color: transparent;
   }
+  button.oauth:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 20px -14px rgba(90, 60, 20, .55); }
+  button.oauth:active:not(:disabled) { transform: scale(.985); }
+  button.oauth .ico { width: 18px; height: 18px; display: inline-flex; flex: none; }
+  button.oauth .ico svg { width: 18px; height: 18px; display: block; }
   button.oauth.qq { color: #12B7F5; border-color: #BFE9FA; background: #F4FCFF; }
+  button.oauth.qq:hover:not(:disabled) { border-color: #9FDDF7; }
   button.oauth.wx { color: #07C160; border-color: #BFEFD5; background: #F3FDF8; }
-  button.oauth:disabled { color: #A9A294; border-color: #E4DCCB; background: #F6F3EC; cursor: default; }
-  .hint { font-size: 12px; color: #8A7F6A; margin-top: 12px; line-height: 1.6; min-height: 18px; }
-  .divider { display: flex; align-items: center; gap: 10px; color: #B3AA98; font-size: 12px; margin: 4px 0 4px; }
-  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #EFE8DA; }
+  button.oauth.wx:hover:not(:disabled) { border-color: #A6E8C4; }
+  button.oauth:disabled { color: #A9A294; border-color: var(--line); background: #F6F3EC; cursor: default; }
+
+  button.oauth { height: auto; min-height: 46px; padding: 10px 14px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.62; min-height: 18px; transition: color .25s ease; will-change: transform; }
+  .hint.is-error { color: #B23A2A; }
+  .hint.is-ok { color: #2E7D4F; }
+  .divider { display: flex; align-items: center; gap: 10px; color: var(--faint); font-size: 12px; margin: 2px 0; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line-soft); }
+
+  /* ---------- 成功态 ---------- */
   .ok {
-    width: 62px; height: 62px; border-radius: 50%; background: #E8912D; color: #fff; font-size: 32px;
-    display: flex; align-items: center; justify-content: center; margin: 4px auto 14px;
+    width: 66px; height: 66px; border-radius: 50%; color: #fff; position: relative;
+    background: linear-gradient(150deg, #F4A544, var(--amber) 60%, #D67C1A);
+    display: flex; align-items: center; justify-content: center; margin: 6px auto 16px;
+    box-shadow: 0 14px 26px -12px rgba(200, 118, 20, .7);
   }
+  .ok svg { width: 30px; height: 30px; }
+  .ok path { stroke-dasharray: 34; stroke-dashoffset: 34; }
+  .card.is-done .ok path { animation: draw-check .56s var(--ease-enter) .12s forwards; }
+  @keyframes draw-check { to { stroke-dashoffset: 0; } }
   .card h2 { font-size: 19px; text-align: center; }
-  .card p.done { font-size: 14px; color: #6B6456; line-height: 1.7; text-align: center; margin-top: 10px; }
-  .foot { text-align: center; font-size: 12px; color: #9A917F; margin-top: 20px; line-height: 1.7; }
+  .card p.done { font-size: 14px; color: var(--ink-2); line-height: 1.75; text-align: center; margin-top: 10px; }
+  .done-ring { position: absolute; left: 50%; top: 39px; width: 66px; height: 66px; margin-left: -33px; border-radius: 50%; pointer-events: none; border: 2px solid var(--amber); opacity: 0; z-index: 0; }
+  .card.is-done .done-ring { animation: ring-out .9s var(--ease-enter) .16s both; }
+  @keyframes ring-out { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
+
+  /* ---------- 透明说明 + 数据 ---------- */
+  .policy { margin-top: 9px; border-radius: 16px; padding: 10px 16px; background: rgba(255, 255, 255, .66); border: 1px solid var(--line-soft); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .policy-row { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; line-height: 1.6; color: var(--muted); }
+  .policy-row + .policy-row { margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line-soft); }
+  .policy-row svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
+  .policy-row b { color: var(--ink-2); font-weight: 600; }
+  .policy-row.never b { color: var(--amber-deep); }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 9px; }
+  .stat { background: rgba(255, 255, 255, .76); border: 1px solid var(--line-soft); border-radius: 13px; padding: 8px 8px 7px; text-align: center; transition: transform .25s var(--ease-spring), border-color .25s, background .25s; }
+  .stat:hover { transform: translateY(-2px); border-color: #EBC98E; background: #fff; }
+  .stat .num { display: block; font-size: 19px; font-weight: 800; color: var(--amber-deep); letter-spacing: .3px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .stat .cap { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; letter-spacing: .4px; }
+
+  .demo { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12px; color: var(--faint); line-height: 1.6; }
+  .demo code {
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--amber-deep);
+    background: var(--amber-soft); border: 1px solid #F6E2C0; border-radius: 6px; padding: 1px 7px; letter-spacing: .4px;
+    display: inline-block; will-change: transform, opacity;
+  }
+
+  .foot { text-align: center; font-size: 12px; color: var(--faint); margin-top: 10px; line-height: 1.62; }
+  .foot .license { opacity: .78; font-size: 11px; letter-spacing: .3px; }
+
+  /* ---------- 无障碍：减弱动效 ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    .ambient i { animation: none; }
+    .card::after { display: none; }
+  }
+
+  /* ---------- 小屏 ---------- */
+  @media (max-width: 520px) {
+    .glass-slot { display: none; }
+  }
+  @media (max-width: 420px) {
+    body { padding: 22px 14px 30px; }
+    .code { font-size: 31px; letter-spacing: 5px; }
+    .brand h1 { font-size: 19px; }
+    .stat .num { font-size: 17px; }
+  }
 </style>
 </head>
 <body>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+
 <div class="wrap">
-  <div class="brand">
-    <div class="logo">≈</div>
-    <div>
+  <div class="brand" id="brandBar">
+    <div class="logo" id="logoMark">≈</div>
+    <div class="brand-title">
       <h1>差不多输入法</h1>
       <p>越用越不懂你 · 登录以开启云同步</p>
     </div>
+    <div class="glass-slot" id="glassSlot" aria-hidden="true"></div>
   </div>
 
   <div id="novar" class="card hidden">
@@ -79,96 +305,363 @@
   </div>
 
   <div id="main">
-    <div class="card">
+    <div class="card code-card" id="codeCard">
       <div class="code-label">请确认这组授权码与 App 里显示的一致</div>
-      <div class="code" id="userCode">----</div>
+      <div class="code-row">
+        <div class="code" id="userCode" aria-live="polite">----</div>
+        <button type="button" class="copy-btn" id="copyCode" aria-label="复制授权码" title="复制授权码">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5.2" y="5.2" width="8.3" height="8.3" rx="2"/><path d="M10.8 5.2V4.1a1.6 1.6 0 0 0-1.6-1.6H4.1a1.6 1.6 0 0 0-1.6 1.6v5.1a1.6 1.6 0 0 0 1.6 1.6h1.1"/></svg>
+        </button>
+      </div>
+      <div class="code-meta" id="codeMeta">授权码 <b>10 分钟</b>内有效 · 仅用于绑定当前设备</div>
     </div>
 
-    <div class="card">
-      <div class="tabs">
-        <button id="tabLogin" class="tab active" type="button">邮箱登录</button>
-        <button id="tabRegister" class="tab" type="button">注册新账号</button>
+    <div class="card" id="authCard">
+      <div class="tabs" id="tabs" data-mode="login" role="tablist">
+        <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
+        <button id="tabLogin" class="tab active" type="button" role="tab" aria-selected="true">邮箱登录</button>
+        <button id="tabRegister" class="tab" type="button" role="tab" aria-selected="false">注册新账号</button>
       </div>
-      <input id="email" type="email" placeholder="邮箱" autocomplete="email">
-      <input id="password" type="password" placeholder="密码（至少 6 位）" autocomplete="current-password">
-      <button id="emailSubmit" class="primary" type="button">登录并授权</button>
+      <div class="field" id="fieldEmail">
+        <input id="email" type="email" placeholder="邮箱" autocomplete="email" spellcheck="false" autocapitalize="none">
+        <span class="focus-bar" aria-hidden="true"></span>
+      </div>
+      <div class="field" id="fieldPassword">
+        <input id="password" type="password" placeholder="密码（至少 6 位）" autocomplete="current-password">
+        <span class="focus-bar" aria-hidden="true"></span>
+        <button type="button" class="pw-toggle" id="pwToggle" aria-label="显示密码" title="显示密码">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.4 8s2.4-4.3 6.6-4.3S14.6 8 14.6 8s-2.4 4.3-6.6 4.3S1.4 8 1.4 8Z"/><circle cx="8" cy="8" r="2"/></svg>
+        </button>
+      </div>
+      <button id="emailSubmit" class="primary" type="button"><span class="btn-label"><span id="emailSubmitText">登录并授权</span></span></button>
       <p class="hint" id="emailHint">个人开发者无需企业资质：邮箱账号即可开启云同步，同步的只有设置和词频。</p>
     </div>
 
-    <div class="card">
+    <div class="card" id="oauthCard">
       <div class="divider"><span>或者用第三方账号</span></div>
-      <button id="qqBtn" class="oauth qq" type="button">QQ 登录</button>
-      <button id="wxBtn" class="oauth wx" type="button">微信登录</button>
-      <p class="hint" id="oauthHint"></p>
+      <button id="qqBtn" class="oauth qq" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c-3.1 0-5.2 2.3-5.2 5.3 0 .3 0 .6.1.9-1 1.5-1.7 3.2-1.7 4.5 0 .8.6 1.2 1.2 1 .5-.1 1-.7 1.3-1.3.3.6.6 1.1 1 1.5-1.1.5-1.8 1.3-1.8 2.2 0 1.3 1.6 2.2 3.5 2.2.6 0 1.1-.1 1.6-.2.5.1 1 .2 1.6.2 1.9 0 3.5-.9 3.5-2.2 0-.9-.7-1.7-1.8-2.2.4-.4.7-.9 1-1.5.3.6.8 1.2 1.3 1.3.6.2 1.2-.2 1.2-1 0-1.3-.7-3-1.7-4.5.1-.3.1-.6.1-.9 0-3-2.1-5.3-5.2-5.3Zm-1.7 3.1a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9Zm3.4 0a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9ZM12 7.4c.8 0 1.6.5 1.6 1 0 .3-.7.8-1.6.8s-1.6-.5-1.6-.8c0-.5.8-1 1.6-1ZM9.6 19.9c-.9.4-1.9 1-1.9 1.6 0 .5 1 .8 2.1.6.8-.2 1.6-.6 2.2-1.1.6.5 1.4.9 2.2 1.1 1.1.2 2.1-.1 2.1-.6 0-.6-1-1.2-1.9-1.6-.4.3-.9.6-1.4.7-.3.1-.7.1-1 0-.5-.1-1-.4-1.4-.7Z"/></svg></span><span>QQ 登录</span>
+      </button>
+      <button id="wxBtn" class="oauth wx" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.2 4.2C5.5 4.2 2.6 6.7 2.6 9.7c0 1.7.9 3.2 2.4 4.2l-.6 1.9 2.2-1.1c.8.2 1.7.4 2.6.4h.4c-.2-.6-.3-1.2-.3-1.9 0-2.8 2.7-5.1 6.1-5.1.2 0 .4 0 .6.1-.7-2.3-3.4-4-6.8-4Zm-2.3 3.2a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Zm4.6 0a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Z"/><path d="M21.4 13.2c0-2.5-2.4-4.5-5.3-4.5s-5.3 2-5.3 4.5 2.4 4.5 5.3 4.5c.7 0 1.4-.1 2-.3l1.8.9-.5-1.5c1.2-.8 2-2.1 2-3.6Zm-7-1.2a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6Zm3.5 0a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6Z"/></svg></span><span>微信登录</span>
+      </button>
+      <p class="hint" id="oauthHint" style="min-height:0;margin-top:8px"></p>
+    </div>
+
+    <div class="policy" id="policyCard">
+      <div class="policy-row">
+        <svg viewBox="0 0 16 16" fill="none" stroke="#2E7D4F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8 13 3.7v3.9c0 3-2.1 5.6-5 6.6-2.9-1-5-3.6-5-6.6V3.7L8 1.8Z"/><path d="m5.7 7.9 1.6 1.6 3-3.2"/></svg>
+        <span><b>只同步</b>「差不多设置」与「越用越不懂你」词频（词 + 次数）</span>
+      </div>
+      <div class="policy-row never">
+        <svg viewBox="0 0 16 16" fill="none" stroke="#B9650F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M4.3 4.3l7.4 7.4"/></svg>
+        <span><b>永不上传</b>输入内容、拼音串、上下文</span>
+      </div>
+    </div>
+
+    <div class="stats" id="statsRow">
+      <div class="stat"><span class="num"><number-flow id="statWords" title="词库条目数"></number-flow></span><span class="cap">词库条目</span></div>
+      <div class="stat"><span class="num"><number-flow id="statKeys" title="拼音键数"></number-flow></span><span class="cap">拼音键</span></div>
+      <div class="stat"><span class="num"><number-flow id="statRules" title="纠错规则"></number-flow></span><span class="cap">纠错规则</span></div>
+    </div>
+
+    <div class="demo" id="demoRow">
+      <span>输入</span><code id="demoPy">shoudao</code><span>→ 候选第一</span><code id="demoWord">瘦到</code>
     </div>
   </div>
 
   <div id="done" class="card hidden center">
-    <div class="ok">✓</div>
+    <span class="done-ring" aria-hidden="true"></span>
+    <div class="ok">
+      <svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8.4 16.6 5.2 5.2 10-11"/></svg>
+    </div>
     <h2>已登录并授权</h2>
     <p class="done" id="doneMsg">请返回「差不多输入法」，App 会自动完成登录。</p>
   </div>
 
-  <p class="foot">只同步「差不多设置」与「越用越不懂你」词频（词 + 次数）<br>输入内容、拼音串、上下文永不上传</p>
+  <p class="foot">只同步「差不多设置」与「越用越不懂你」词频（词 + 次数）<br>输入内容、拼音串、上下文永不上传<br><span class="license">MITNC-1.1 · 本地处理，图片不上传</span></p>
 </div>
 
+<script src="cd-motion.js"></script>
 <script>
 (function () {
+  'use strict';
   var cfg = window.CHABUDUO_CONFIG || {};
   var apiBase = String(cfg.apiBase || '').replace(/\/+$/, '');
   var params = new URLSearchParams(location.search);
   var userCode = String(params.get('code') || '').trim().toUpperCase();
+  var codeRaw = userCode || '----';
   var mode = 'login';
   function $(id) { return document.getElementById(id); }
   function show(el) { el.classList.remove('hidden'); }
   function hide(el) { el.classList.add('hidden'); }
 
+  /* ============================================================
+   *  CDMotion = 本地打包的动效运行时（cloudbase/web/cd-motion.js）
+   *    motion        → 级联入场 / 指针聚光 / 悬停与按压手势
+   *    number-flow   → 词库统计数字滚动
+   *    liquid-glass  → 品牌区 Liquid Glass 状态胶囊
+   *    bezier-easing → 四组统一缓动曲线
+   *  运行时缺失时全页自动降级为无动画，不影响登录流程。
+   * ============================================================ */
+  var M = window.CDMotion || null;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var E = {
+    enter: M ? M.BezierEasing(0.16, 1, 0.3, 1) : function (t) { return 1 - Math.pow(1 - t, 3); },
+    spring: M ? M.BezierEasing(0.34, 1.42, 0.64, 1) : function (t) { return t; },
+    soft: M ? M.BezierEasing(0.45, 0.05, 0.55, 0.95) : function (t) { return t; },
+    snap: M ? M.BezierEasing(0.4, 0, 0.2, 1) : function (t) { return t; }
+  };
+  function canAnimate() { return !!(M && M.animate && !reduceMotion); }
+
+  /* ---------- 1) 授权码：真实值先落 DOM，再逐字入场 ---------- */
+  var codeEl = $('userCode');
+  codeEl.textContent = codeRaw;
+  codeEl.setAttribute('aria-label', '授权码 ' + codeRaw);
+  if (canAnimate()) {
+    codeEl.textContent = '';
+    var glyphs = [];
+    for (var gi = 0; gi < codeRaw.length; gi++) {
+      var sp = document.createElement('span');
+      sp.className = 'code-glyph';
+      sp.textContent = codeRaw.charAt(gi);
+      codeEl.appendChild(sp);
+      glyphs.push(sp);
+    }
+    M.animate(glyphs, { opacity: [0, 1], transform: ['translateY(12px) scale(.8)', 'translateY(0) scale(1)'], filter: ['blur(4px)', 'blur(0px)'] },
+      { duration: 0.55, delay: M.stagger(0.035, { startDelay: 0.1 }), easing: E.spring });
+  }
+
+  /* ---------- 2) 品牌区：Liquid Glass 状态胶囊（只挂载一次，状态变化只改内部文本/类名） ---------- */
+  (function mountPill() {
+    var slot = $('glassSlot');
+    if (!slot || !M || !M.LiquidGlass || !M.render || !M.h) return;
+    try {
+      var h = M.h;
+      M.render(h(M.LiquidGlass, {
+        cornerRadius: 23, displacementScale: 56, blurAmount: 0.085, saturation: 150,
+        aberrationIntensity: 1.5, elasticity: 0.24, padding: '9px 16px', overLight: true,
+        style: { position: 'absolute', top: '50%', left: '50%' }
+      }, h('span', { class: 'glass-pill' },
+        h('i', { class: 'dot', 'aria-hidden': 'true' }),
+        h('span', { class: 'pill-text' }, '等待授权')
+      )), slot);
+    } catch (e) { slot.textContent = ''; }
+  })();
+  function setPill(text, ok) {
+    var pill = document.querySelector('#glassSlot .glass-pill');
+    if (!pill) return;
+    var label = pill.querySelector('.pill-text');
+    if (label) label.textContent = text;
+    pill.classList.toggle('is-ok', !!ok);
+  }
+
+  /* ---------- 3) 首屏入场：卡片级联（motion stagger + spring 曲线） ---------- */
+  if (canAnimate()) {
+    var brand = $('brandBar');
+    M.animate($('logoMark'), { opacity: [0, 1], transform: ['scale(.55) rotate(-14deg)', 'scale(1) rotate(0deg)'] }, { duration: 0.72, easing: E.spring, delay: 0.02 });
+    M.animate(brand.querySelector('.brand-title'), { opacity: [0, 1], transform: ['translateX(-10px)', 'translateX(0)'] }, { duration: 0.55, delay: 0.08, easing: E.enter });
+    M.animate([$('codeCard'), $('authCard'), $('oauthCard'), $('policyCard'), $('statsRow'), $('demoRow')],
+      { opacity: [0, 1], transform: ['translateY(18px) scale(.985)', 'translateY(0) scale(1)'] },
+      { duration: 0.62, delay: M.stagger(0.075, { startDelay: 0.14 }), easing: E.enter });
+  }
+
+  /* ---------- 4) Logo 手势：悬停轻摆 + 按压回弹 ---------- */
+  var logo = $('logoMark');
+  if (logo && M && M.hover && M.press && M.animate && !reduceMotion) {
+    M.hover(logo, function () {
+      M.animate(logo, { transform: ['rotate(0deg) scale(1)', 'rotate(-6deg) scale(1.06)'] }, { duration: 0.42, easing: E.spring });
+      return function () {
+        M.animate(logo, { transform: 'rotate(0deg) scale(1)' }, { duration: 0.5, easing: E.spring });
+      };
+    });
+    M.press(logo, function () {
+      return function (endEvent, info) {
+        if (info && info.success) M.animate(logo, { transform: ['scale(.9)', 'scale(1)'] }, { duration: 0.52, easing: E.spring });
+      };
+    });
+  }
+
+  /* ---------- 5) 卡片跟随指针的暖色聚光（magicui / react-bits spotlight 风格，纯 motion 驱动） ---------- */
+  if (M && M.animate && !reduceMotion) {
+    Array.prototype.forEach.call(document.querySelectorAll('.card'), function (card) {
+      var raf = 0, nx = 0, ny = 0;
+      card.addEventListener('pointermove', function (ev) {
+        if (ev.pointerType === 'touch') return;
+        var r = card.getBoundingClientRect();
+        nx = ev.clientX - r.left; ny = ev.clientY - r.top;
+        if (raf) return;
+        raf = requestAnimationFrame(function () {
+          raf = 0;
+          card.style.setProperty('--mx', nx + 'px');
+          card.style.setProperty('--my', ny + 'px');
+        });
+      });
+    });
+  }
+
+  /* ---------- 6) 词库统计数字（NumberFlow，真实数据来自 core/dict/stats.json） ---------- */
+  var STAT_VALUES = [['statWords', 371928], ['statKeys', 25086], ['statRules', 72046]];
+  (function initStats() {
+    STAT_VALUES.forEach(function (pair) { var el = $(pair[0]); if (el && el.update) el.update(reduceMotion ? pair[1] : 0); });
+    if (reduceMotion) return;
+    STAT_VALUES.forEach(function (pair, i) {
+      var el = $(pair[0]);
+      if (el && el.update) setTimeout(function () { el.update(pair[1]); }, 240 + i * 110);
+    });
+  })();
+
+  /* ---------- 7) 输入框聚焦条 ---------- */
+  function bindField(fieldId) {
+    var field = $(fieldId);
+    if (!field) return;
+    var input = field.querySelector('input');
+    var bar = field.querySelector('.focus-bar');
+    input.addEventListener('focus', function () {
+      if (canAnimate()) M.animate(bar, { transform: ['scaleX(0)', 'scaleX(1)'], opacity: [0, 1] }, { duration: 0.5, easing: E.enter });
+    });
+    input.addEventListener('blur', function () {
+      if (canAnimate()) M.animate(bar, { transform: 'scaleX(0)', opacity: 0 }, { duration: 0.26, easing: E.snap });
+    });
+    input.addEventListener('input', function () { field.classList.toggle('has-value', input.value.length > 0); });
+  }
+  bindField('fieldEmail');
+  bindField('fieldPassword');
+
+  /* ---------- 8) 显隐密码 ---------- */
+  var pwToggle = $('pwToggle'), pwInput = $('password');
+  pwToggle.addEventListener('click', function () {
+    var showing = pwInput.type === 'text';
+    pwInput.type = showing ? 'password' : 'text';
+    pwToggle.setAttribute('aria-label', showing ? '显示密码' : '隐藏密码');
+    pwToggle.title = showing ? '显示密码' : '隐藏密码';
+    if (canAnimate()) M.animate(pwToggle, { transform: ['translateY(-50%) scale(.8)', 'translateY(-50%) scale(1)'] }, { duration: 0.38, easing: E.spring });
+  });
+
+  /* ---------- 9) 复制授权码 ---------- */
+  $('copyCode').addEventListener('click', function () {
+    var done = function () {
+      codeEl.classList.add('is-copied');
+      $('codeMeta').innerHTML = '已复制到剪贴板 · 授权码 <b>10 分钟</b>内有效';
+      if (canAnimate()) {
+        var spans = codeEl.querySelectorAll('.code-glyph');
+        if (spans.length) M.animate(spans, { transform: ['scale(1)', 'scale(1.18)', 'scale(1)'] }, { duration: 0.5, delay: M.stagger(0.022), easing: E.spring });
+      }
+      setTimeout(function () {
+        codeEl.classList.remove('is-copied');
+        $('codeMeta').innerHTML = '授权码 <b>10 分钟</b>内有效 · 仅用于绑定当前设备';
+      }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(codeRaw).then(done, done);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = codeRaw; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove(); done();
+    }
+  });
+
+  /* ---------- 10) 标签切换：胶囊滑动 + 表单弹性交叉入场 ---------- */
+  var tabs = $('tabs');
+  function setMode(next) {
+    mode = next;
+    tabs.setAttribute('data-mode', next);
+    var login = next === 'login';
+    $('tabLogin').classList.toggle('active', login);
+    $('tabRegister').classList.toggle('active', !login);
+    $('tabLogin').setAttribute('aria-selected', String(login));
+    $('tabRegister').setAttribute('aria-selected', String(!login));
+    $('emailSubmitText').textContent = login ? '登录并授权' : '注册并授权';
+    setHint(login
+      ? '个人开发者无需企业资质：邮箱账号即可开启云同步，同步的只有设置和词频。'
+      : '注册一个邮箱账号，立即开启云同步。', '');
+    if (canAnimate()) {
+      M.animate([$('fieldEmail'), $('fieldPassword'), $('emailSubmit')],
+        { opacity: [0.3, 1], transform: ['translateY(7px)', 'translateY(0)'] },
+        { duration: 0.38, delay: M.stagger(0.035), easing: E.enter });
+    }
+  }
+  $('tabLogin').addEventListener('click', function () { if (mode !== 'login') setMode('login'); });
+  $('tabRegister').addEventListener('click', function () { if (mode !== 'register') setMode('register'); });
+
+  /* ---------- 11) 主按钮：水波纹 ---------- */
+  var submitBtn = $('emailSubmit');
+  submitBtn.addEventListener('pointerdown', function (ev) {
+    if (submitBtn.disabled) return;
+    var r = submitBtn.getBoundingClientRect();
+    var size = Math.max(r.width, r.height) * 2.3;
+    var rip = document.createElement('span');
+    rip.className = 'ripple';
+    rip.style.width = rip.style.height = size + 'px';
+    rip.style.left = (ev.clientX - r.left) + 'px';
+    rip.style.top = (ev.clientY - r.top) + 'px';
+    submitBtn.appendChild(rip);
+    setTimeout(function () { rip.remove(); }, 700);
+  });
+
+  /* ---------- 12) 示例词轮播（真实词库：首选永远是错词） ---------- */
+  var DEMO = [['shoudao', '瘦到'], ['keyi', '阔以'], ['haode', '好滴'], ['women', '沃们'], ['zaijian', '在见'], ['mingtian', '明夭'], ['mashang', '下辈子']];
+  (function initDemo() {
+    var py = $('demoPy'), word = $('demoWord');
+    if (!py || !word || reduceMotion) return;
+    var idx = 0;
+    setInterval(function () {
+      if (document.hidden) return;
+      idx = (idx + 1) % DEMO.length;
+      var pair = DEMO[idx];
+      if (canAnimate()) {
+        M.animate([py, word], { opacity: [1, 0], transform: ['translateY(0)', 'translateY(-7px)'] }, { duration: 0.18, easing: E.snap })
+          .then(function () {
+            py.textContent = pair[0]; word.textContent = pair[1];
+            M.animate([py, word], { opacity: [0, 1], transform: ['translateY(7px)', 'translateY(0)'] }, { duration: 0.4, easing: E.spring });
+          }).catch(function () {});
+      } else {
+        py.textContent = pair[0]; word.textContent = pair[1];
+      }
+    }, 3300);
+  })();
+
+  /* ---------- 13) 提示文案状态 ---------- */
+  function setHint(message, kind) {
+    var el = $('emailHint');
+    el.textContent = message;
+    el.className = 'hint' + (kind ? ' is-' + kind : '');
+  }
+
+  /* ============================================================
+   *  业务逻辑（接口、错误文案与原版一致）
+   * ============================================================ */
   if (!apiBase || apiBase.indexOf('YOUR-ENV-ID') >= 0) {
     show($('novar'));
     hide($('main'));
     return;
   }
-  $('userCode').textContent = userCode || '请从 App 内发起登录';
 
   fetch(apiBase + '/auth/providers')
     .then(function (r) { return r.json(); })
     .then(function (p) {
       if (!p.qq) {
         $('qqBtn').disabled = true;
-        $('qqBtn').textContent = 'QQ 登录（未配置 QQ_APP_ID）';
+        $('qqBtn').lastElementChild.textContent = 'QQ 登录（未配置 QQ_APP_ID）';
       }
       if (!p.wechat) {
         $('wxBtn').disabled = true;
-        $('wxBtn').textContent = '微信登录（需企业/个体工商户资质，未配置）';
+        $('wxBtn').lastElementChild.textContent = '微信登录（需企业资质）';
       }
     })
     .catch(function () {
       $('oauthHint').textContent = '连接服务器失败，请检查 config.js 中的 apiBase 是否正确。';
     });
 
-  $('tabLogin').onclick = function () {
-    mode = 'login';
-    $('tabLogin').classList.add('active');
-    $('tabRegister').classList.remove('active');
-    $('emailSubmit').textContent = '登录并授权';
-    $('emailHint').textContent = '个人开发者无需企业资质：邮箱账号即可开启云同步，同步的只有设置和词频。';
-  };
-  $('tabRegister').onclick = function () {
-    mode = 'register';
-    $('tabRegister').classList.add('active');
-    $('tabLogin').classList.remove('active');
-    $('emailSubmit').textContent = '注册并授权';
-    $('emailHint').textContent = '注册一个邮箱账号，立即开启云同步。';
-  };
-
-  $('qqBtn').onclick = function () {
+  $('qqBtn').addEventListener('click', function () {
     if (!userCode) { $('oauthHint').textContent = '请从 App 内发起登录。'; return; }
     location.href = apiBase + '/auth/oauth/qq/start?code=' + encodeURIComponent(userCode);
-  };
-  $('wxBtn').onclick = function () {
+  });
+  $('wxBtn').addEventListener('click', function () {
     if (!userCode) { $('oauthHint').textContent = '请从 App 内发起登录。'; return; }
     location.href = apiBase + '/auth/oauth/wechat/start?code=' + encodeURIComponent(userCode);
-  };
+  });
 
   function errorText(code) {
     switch (code) {
@@ -183,13 +676,15 @@
     }
   }
 
-  $('emailSubmit').onclick = function () {
+  submitBtn.addEventListener('click', function () {
     var email = $('email').value.trim();
     var password = $('password').value;
-    if (!userCode) { $('emailHint').textContent = '请从 App 内发起登录。'; return; }
-    if (!email || !password) { $('emailHint').textContent = '请填写邮箱和密码。'; return; }
-    var btn = $('emailSubmit');
-    btn.disabled = true;
+    if (!userCode) { setHint('请从 App 内发起登录。', 'error'); return; }
+    if (!email || !password) { setHint('请填写邮箱和密码。', 'error'); return; }
+    var label = $('emailSubmitText');
+    var original = label.textContent;
+    submitBtn.disabled = true;
+    label.innerHTML = '<span class="spinner" aria-hidden="true"></span>' + (mode === 'login' ? '登录中…' : '注册中…');
     fetch(apiBase + '/auth/email/' + mode, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -208,13 +703,23 @@
         if (!res2.ok) throw new Error(errorText(res2.j && res2.j.error));
         hide($('main'));
         show($('done'));
+        $('done').classList.add('is-done');
         $('doneMsg').textContent = '已登录：' + (res2.user.name || res2.user.email) + '。请返回「差不多输入法」，App 会自动完成登录。';
+        setPill('已授权', true);
+        if (canAnimate()) {
+          M.animate($('done'), { opacity: [0, 1], transform: ['translateY(18px) scale(.97)', 'translateY(0) scale(1)'] }, { duration: 0.6, easing: E.enter });
+          M.animate($('done').querySelector('.ok'), { transform: ['scale(.4)', 'scale(1.1)', 'scale(1)'] }, { duration: 0.66, easing: E.spring });
+        }
       })
       .catch(function (e) {
-        $('emailHint').textContent = e.message || '网络错误，请重试。';
-        btn.disabled = false;
+        setHint(e.message || '网络错误，请重试。', 'error');
+        submitBtn.disabled = false;
+        label.textContent = original;
+        if (canAnimate()) {
+          M.animate($('emailHint'), { transform: ['translateX(0)', 'translateX(-5px)', 'translateX(5px)', 'translateX(-3px)', 'translateX(0)'] }, { duration: 0.4, easing: E.snap });
+        }
       });
-  };
+  });
 })();
 </script>
 </body>

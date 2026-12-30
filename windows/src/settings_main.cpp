@@ -437,7 +437,7 @@ void PaintUi(HDC dc, const RECT& rc) {
         RECT nr = {S(244), S(80), S(540), S(110)};
         Txt(dc, L"差不多输入法", nr, g_fTitle, kInk, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
         RECT vr = {S(244), S(110), S(540), S(130)};
-        Txt(dc, L"版本 1.1.0", vr, g_fSmall, kMuted, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+        Txt(dc, L"版本 1.2.0", vr, g_fSmall, kMuted, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
         RECT dr = {S(172), S(152), S(536), S(196)};
         Txt(dc, L"打对是意外，改错是常态。\n默认离线运行，输入内容永不上传。", dr, g_fBody, kInk,

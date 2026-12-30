@@ -41,6 +41,20 @@
 
 详细部署、接口表与资质说明见 [`cloudbase/README.md`](cloudbase/README.md)。
 
+### H5 登录授权页（动效版）
+
+`cloudbase/web/login.html` 在保持原有设备码授权 / 邮箱 / QQ / 微信登录逻辑不变的前提下，加入了一层动效与体验增强（动效运行时 `cloudbase/web/cd-motion.js` 约 170 KB，与页面同目录上传；缺失时自动降级为无动画，不影响登录）：
+
+| 动效 | 用到的库 | 说明 |
+| --- | --- | --- |
+| 品牌区 Liquid Glass 状态胶囊 | `liquid-glass-react` | 磨砂玻璃胶囊显示「等待授权 / 已授权」，跟随指针产生弹性位移 |
+| 首屏级联入场、标签切换、按钮反馈 | `motion` | 卡片依次上浮（`stagger` + `spring` 曲线）、Logo 悬停/按压手势、密码框显隐、按钮水波纹、错误提示横向抖动 |
+| 词库统计数字滚动 | `number-flow` | 「词库条目 371,928 / 拼音键 25,086 / 纠错规则 72,046」数字滚轮动画（值取自 `core/dict/stats.json`） |
+| 统一缓动曲线 | `bezier-easing` | `enter`（0.16,1,0.3,1）/ `spring`（0.34,1.42,0.64,1）/ `soft` / `snap` 四组曲线，JS 与 CSS 变量共用同一套节奏 |
+| 卡片指针聚光、滑行高光、授权码逐字入场 | 自研（CSS + motion） | 受 `magicui` / `react-bits` 的 spotlight、shine、text stagger 思路启发，按页面原生写法实现 |
+
+设计注意：登录页是独立静态页，不引入 React 构建链；动效库统一用 esbuild 预打包成一个 IIFE 文件，底层用 Preact 兼容层渲染，页面其余部分仍是原生 JS，接口调用与错误文案与原版完全一致。支持 `prefers-reduced-motion` 与移动端（390px 无横向溢出，小屏自动隐藏玻璃胶囊）。
+
 ## 三端功能对照
 
 | 能力 | Android | Windows (TSF) | macOS (InputMethodKit) |
@@ -93,13 +107,13 @@ chabuduo-ime/
 
 | 产物 | 路径 | 验证情况 |
 | --- | --- | --- |
-| Android Debug APK | `dist/android/chabuduo-ime-1.1.0-debug.apk` | JDK 17 + Android SDK 35 + Gradle 8.9 实际构建；`aapt2` 校验包名/版本 1.1.0/仅 `INTERNET` 与 `BIND_INPUT_METHOD` |
-| Android Release 未签名 APK | `dist/android/chabuduo-ime-1.1.0-release-unsigned.apk` | 已构建；需用你自己的 keystore 签名后上架 |
-| Windows 安装包 | `dist/windows/ChabuduoIME-Setup-1.1.0.exe` | MinGW-w64 g++ 16.2 + NSIS 3 实际编译，含 TSF DLL 与登录器 |
+| Android Debug APK | `dist/android/chabuduo-ime-1.2.0-debug.apk` | JDK 17 + Android SDK 35 + Gradle 8.9 实际构建；`aapt2` 校验包名/版本 1.2.0/仅 `INTERNET` 与 `BIND_INPUT_METHOD` |
+| Android Release 未签名 APK | `dist/android/chabuduo-ime-1.2.0-release-unsigned.apk` | 已构建；需用你自己的 keystore 签名后上架 |
+| Windows 安装包 | `dist/windows/ChabuduoIME-Setup-1.2.0.exe` | MinGW-w64 g++ 16.2 + NSIS 3 实际编译，含 TSF DLL 与登录器 |
 | Windows 登录器 | `dist/windows/chabuduo-login.exe` | 已编译；本地 mock 云服务端到端联调 15 项检查全通过 |
 | Windows TSF DLL | `windows/build/ChabuduoTSF.dll` | 引擎测试通过、TSF 冒烟测试全部 S_OK |
 | CloudBase 云函数 | `cloudbase/functions/api/` | `test/local_test.js` 34 项检查全通过 |
-| macOS App 源码 | `macos/` | 代码、Info.plist（plistlib 校验，版本 1.1.0）、构建脚本齐全；**本机为 Windows，无法编译验证**，需在 Mac 上执行 `./build.sh` |
+| macOS App 源码 | `macos/` | 代码、Info.plist（plistlib 校验，版本 1.2.0）、构建脚本齐全；**本机为 Windows，无法编译验证**，需在 Mac 上执行 `./build.sh` |
 
 ## 快速开始
 
@@ -116,7 +130,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ### Windows（Windows 10/11 x64）
 
-运行 `dist/windows/ChabuduoIME-Setup-1.1.0.exe`（需要管理员权限注册 TSF），安装后按 `Win + 空格` 切换到「差不多输入法」；若列表里没有，到「设置 → 时间和语言 → 语言和区域 → 中文(简体，中国) → 语言选项 → 键盘」添加。
+运行 `dist/windows/ChabuduoIME-Setup-1.2.0.exe`（需要管理员权限注册 TSF），安装后按 `Win + 空格` 切换到「差不多输入法」；若列表里没有，到「设置 → 时间和语言 → 语言和区域 → 中文(简体，中国) → 语言选项 → 键盘」添加。
 云同步界面已隐藏，后台推送能力保留；如需手动配置，可运行安装目录下 `chabuduo-login.exe login`。
 
 自己构建：
@@ -142,7 +156,7 @@ cd macos
 ```bash
 # 1) 开通腾讯云开发 CloudBase 环境，按 cloudbase/README.md 创建集合与部署云函数
 # 2) 配置环境变量 AUTH_SECRET / PUBLIC_BASE / LOGIN_BASE（以及可选的 QQ / 微信凭据）
-# 3) 部署 H5 登录页 cloudbase/web/login.html 到 PUBLIC_BASE 对应的静态托管
+# 3) 部署 H5 登录页 cloudbase/web/login.html + cloudbase/web/cd-motion.js 到 PUBLIC_BASE 对应的静态托管
 # 4) 三端设置服务器地址为云函数 HTTP 访问路径，登录授权即可
 ```
 

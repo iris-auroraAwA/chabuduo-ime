@@ -32,7 +32,8 @@ cloudbase/
 │  ├─ lib/memory_store.js  内存存储（仅测试）
 │  └─ test/local_test.js   `node test/local_test.js` → 34 项检查
 └─ web/
-   ├─ login.html           登录页（设备码授权 + 邮箱/QQ/微信）
+   ├─ login.html           登录页（设备码授权 + 邮箱/QQ/微信；含动效层）
+   ├─ cd-motion.js         登录页动效运行时（预打包，约 170 KB；可删除，页面自动降级）
    └─ config.example.js    复制为 config.js 并填 apiBase
 ```
 
@@ -66,7 +67,7 @@ cloudbase/
 ### 4. 上传登录页
 
 1. 复制 `web/config.example.js` 为 `web/config.js`，把 `apiBase` 填成上一步的 `PUBLIC_BASE`。
-2. 在「静态网站托管」里上传 `web/login.html` 与 `web/config.js`（放在根目录）。
+2. 在「静态网站托管」里上传 `web/login.html`、`web/cd-motion.js` 与 `web/config.js`（放在根目录；`cd-motion.js` 是登录页动效运行时，缺失时页面自动降级为无动画但登录流程不受影响）。
 3. 记下静态托管默认域名（如 `https://<环境ID>.tcloudbaseapp.com`），它就是 `LOGIN_BASE`，填回云函数环境变量。
 
 ### 5. 配置 QQ 登录（可选，个人开发者可申请）

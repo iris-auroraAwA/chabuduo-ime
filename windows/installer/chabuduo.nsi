@@ -4,7 +4,7 @@
 !include "LogicLib.nsh"
 
 !define APP_NAME "差不多输入法"
-!define APP_VERSION "1.1.0"
+!define APP_VERSION "1.2.0"
 !define APP_PUBLISHER "ChabuduoIME"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ChabuduoIME"
 

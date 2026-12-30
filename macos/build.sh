@@ -51,8 +51,8 @@ echo "[5/6] ad-hoc sign"
 codesign --force --deep --sign - "$APP"
 
 echo "[6/6] zip"
-( cd build && ditto -c -k --sequesterRsrc --keepParent ChabuduoIM.app ChabuduoIM-1.1.0-macOS.zip )
+( cd build && ditto -c -k --sequesterRsrc --keepParent ChabuduoIM.app ChabuduoIM-1.2.0-macOS.zip )
 
 echo "built: $HERE/$APP"
 echo "login: $HERE/build/chabuduo-login"
-echo "zip:   $HERE/build/ChabuduoIM-1.1.0-macOS.zip"
+echo "zip:   $HERE/build/ChabuduoIM-1.2.0-macOS.zip"
